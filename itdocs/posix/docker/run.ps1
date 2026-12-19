@@ -15,6 +15,7 @@ if ($LASTEXITCODE -ne 0) {
 
 docker run --rm -it `
     --cap-add=SYS_PTRACE `
+    --sysctl "net.ipv4.ip_unprivileged_port_start=1024" `
     -p "127.0.0.1:${SshPort}:22" `
     -p "127.0.0.1:${FtpPort}:21" `
     -p "127.0.0.1:21000-21010:21000-21010" `

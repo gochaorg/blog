@@ -1,0 +1,63 @@
+# Универсальный образ практики на базе posix-lab.
+# Номер и каталог модуля передаются при сборке:
+#   docker build --build-arg BASE_IMAGE=posix-lab \
+#     --build-arg PRACTICE_ID=02 \
+#     --build-arg PRACTICE_MODULE=02-basic-operations \
+#     -f docker/Dockerfile.practice -t posix-lab-practice-02 ..
+ARG BASE_IMAGE=posix-lab
+FROM ${BASE_IMAGE}
+
+ARG PRACTICE_ID
+ARG PRACTICE_MODULE
+
+RUN test -n "${PRACTICE_ID}" && test -n "${PRACTICE_MODULE}" \
+    || { echo "Нужно задать --build-arg PRACTICE_ID=... и PRACTICE_MODULE=..." >&2; exit 1; }
+
+ENV POSIX_PRACTICE_ID=${PRACTICE_ID} \
+    POSIX_PRACTICE_MODULE=${PRACTICE_MODULE}
+
+USER root
+
+RUN mkdir -p /lab/docker "/tmp/posix-practice/${PRACTICE_ID}"
+
+# Все материалы курса и файлы стенда встраиваются в образ:
+# учащемуся не нужно искать их на хосте или монтировать каталог.
+COPY --chown=lab:lab plan.md README.md 00-start.md /lab/
+COPY --chown=lab:lab 01-shell-basics /lab/01-shell-basics
+COPY --chown=lab:lab 02-basic-operations /lab/02-basic-operations
+COPY --chown=lab:lab 03-processes /lab/03-processes
+COPY --chown=lab:lab 04-users /lab/04-users
+COPY --chown=lab:lab 05-network /lab/05-network
+COPY --chown=lab:lab 06-services /lab/06-services
+COPY --chown=lab:lab 07-ssh /lab/07-ssh
+COPY --chown=lab:lab 08-packages /lab/08-packages
+COPY --chown=lab:lab 09-docker /lab/09-docker
+COPY --chown=lab:lab 10-posix /lab/10-posix
+COPY --chown=lab:lab 11-bash-scripts /lab/11-bash-scripts
+COPY --chown=lab:lab \
+    docker/Dockerfile \
+    docker/Dockerfile.practice \
+    docker/entrypoint.sh \
+    docker/practice-entrypoint.sh \
+    docker/run.sh \
+    docker/run.ps1 \
+    docker/check-env.sh \
+    docker/smoke-test.sh \
+    docker/vsftpd.conf \
+    docker/.gitattributes \
+    /lab/docker/
+COPY --chown=root:root docker/practice-entrypoint.sh /usr/local/bin/posix-practice-entrypoint
+
+RUN chmod 0755 /usr/local/bin/posix-practice-entrypoint \
+        /lab/docker/run.sh \
+        /lab/docker/check-env.sh \
+        /lab/docker/smoke-test.sh \
+        /lab/docker/entrypoint.sh \
+        /lab/docker/practice-entrypoint.sh \
+    && chown -R lab:lab /lab "/tmp/posix-practice"
+
+USER lab
+WORKDIR /tmp/posix-practice/${PRACTICE_ID}
+
+ENTRYPOINT ["/usr/local/bin/posix-practice-entrypoint"]
+CMD ["posix-practice-shell"]

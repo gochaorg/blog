@@ -9,14 +9,34 @@
 ```text
 itdocs/posix/
 ├── README.md
+├── 00-start.md
 ├── 01-docker.md
 ├── 02-admin-remote.md
+├── plan.md
+├── 01-shell-basics/
+│   ├── theory/
+│   │   └── theory.md
+│   └── practice/
+│       ├── practice.md
+│       ├── practice.sh
+│       └── practice.ps1
+├── …
+├── 11-bash-scripts/
+│   ├── theory/
+│   │   └── theory.md
+│   └── practice/
+│       ├── practice.md
+│       ├── practice.sh
+│       └── practice.ps1
 └── docker/
     ├── Dockerfile
+    ├── Dockerfile.practice
     ├── entrypoint.sh
+    ├── practice-entrypoint.sh
     ├── vsftpd.conf
     ├── run.sh
     ├── run.ps1
+    ├── check-env.sh
     ├── smoke-test.sh
     └── .gitattributes
 ```
@@ -103,6 +123,36 @@ docker build -t posix-lab .
 docker build -t posix-lab itdocs/posix/docker
 ```
 
+### Образы для практик
+
+Для каждой практики есть отдельный образ `posix-lab-practice-01` … `posix-lab-practice-11`, который собирается на базе `posix-lab` по общему файлу `docker/Dockerfile.practice` с параметрами `PRACTICE_ID` и `PRACTICE_MODULE`. Внутри образа уже лежат все материалы курса в `/lab` по каталогам модулей: `/lab/NN-модуль/theory/` и `/lab/NN-модуль/practice/` (включая скрипты запуска и `/lab/plan.md`), а рабочий каталог `/tmp/posix-practice/NN` создаётся при запуске. Монтировать `itdocs/posix` в такие контейнеры не нужно.
+
+Обычно собирать и запускать образы вручную не требуется: используйте скрипт нужной практики из каталога `itdocs/posix` (каждый модуль лежит в своём каталоге, а скрипт — в его подкаталоге `practice/`), например:
+
+```bash
+./01-shell-basics/practice/practice.sh
+```
+
+Windows PowerShell:
+
+```powershell
+.\01-shell-basics\practice\practice.ps1
+```
+
+Скрипт сам соберёт базовый и специальный образы, создаст рабочий каталог и откроет интерактивный bash в контейнере. Контейнеры практик получают те же параметры стенда, что и `run.sh`/`run.ps1`: `--cap-add=SYS_PTRACE`, `--sysctl net.ipv4.ip_unprivileged_port_start=1024` и проброс SSH/FTP-портов на `127.0.0.1`. Выход — `exit` или `Ctrl+D`; контейнер после выхода удаляется.
+
+Практика 09 (Docker) выполняется на хосте: её скрипт `./09-docker/practice/practice.sh` (`.\09-docker\practice\practice.ps1`) проверяет Docker, собирает `posix-lab` и образ материалов `posix-lab-practice-09`, создаёт `~/posix-docker-practice` и открывает оболочку хоста в этом каталоге.
+
+При необходимости специальный образ можно собрать вручную (пример для практики 02):
+
+```bash
+docker build --build-arg BASE_IMAGE=posix-lab \
+  --build-arg PRACTICE_ID=02 \
+  --build-arg PRACTICE_MODULE=02-basic-operations \
+  -f itdocs/posix/docker/Dockerfile.practice \
+  -t posix-lab-practice-02 itdocs/posix
+```
+
 ## 3. Запуск контейнера
 
 ### Linux и macOS
@@ -134,6 +184,7 @@ Linux:
 ```bash
 docker run --rm -it \
   --cap-add=SYS_PTRACE \
+  --sysctl net.ipv4.ip_unprivileged_port_start=1024 \
   -p 127.0.0.1:2222:22 \
   -p 127.0.0.1:2121:21 \
   -p 127.0.0.1:21000-21010:21000-21010 \
@@ -147,6 +198,7 @@ Windows PowerShell:
 ```powershell
 docker run --rm -it `
   --cap-add=SYS_PTRACE `
+  --sysctl "net.ipv4.ip_unprivileged_port_start=1024" `
   -p 127.0.0.1:2222:22 `
   -p 127.0.0.1:2121:21 `
   -p 127.0.0.1:21000-21010:21000-21010 `
@@ -162,6 +214,7 @@ docker run --rm -it `
 | `--rm` | удалить контейнер после выхода |
 | `-it` | интерактивный терминал |
 | `--cap-add=SYS_PTRACE` | разрешить `strace` |
+| `--sysctl net.ipv4.ip_unprivileged_port_start=1024` | сделать порты `< 1024` привилегированными, как в обычном Linux (для практики «Сервисы») |
 | `-p 127.0.0.1:2222:22` | SSH контейнера доступен на `localhost:2222` |
 | `-p 127.0.0.1:2121:21` | FTP-управление на `localhost:2121` |
 | `-p 127.0.0.1:21000-21010:21000-21010` | пассивный режим FTP |
@@ -177,7 +230,7 @@ docker run --rm -it `
 lab@a1b2c3d4e5f6:/lab$
 ```
 
-Выход — `exit` или `Ctrl+D`. Контейнер будет удалён, а файлы в `itdocs/posix/` останутся на хосте.
+Выход — `exit` или `Ctrl+D`. Контейнер будет удалён, а файлы в `itdocs/posix/` останутся на хосте. В специальных образах практик каталог `/lab` встроен в образ, а не смонтирован с хоста.
 
 ## 4. Проверка окружения
 
@@ -186,6 +239,14 @@ lab@a1b2c3d4e5f6:/lab$
 ```bash
 bash /lab/docker/smoke-test.sh
 ```
+
+Полная проверка состава окружения (все инструменты, C/Python/Java, `/proc`, `strace`, службы, порты, сеть, локаль):
+
+```bash
+bash /lab/docker/check-env.sh
+```
+
+Подробнее о проверке и разборе ошибок — в [стартовой инструкции](00-start.md).
 
 Ожидаемый вывод (номера версий могут отличаться):
 
@@ -314,6 +375,10 @@ docker rm -f <имя_или_id>
 
 ```bash
 docker image rm posix-lab
+docker image rm posix-lab-practice-01 posix-lab-practice-02 posix-lab-practice-03 \
+  posix-lab-practice-04 posix-lab-practice-05 posix-lab-practice-06 \
+  posix-lab-practice-07 posix-lab-practice-08 posix-lab-practice-09 \
+  posix-lab-practice-10 posix-lab-practice-11
 ```
 
 ## Чек-лист перед следующим разделом

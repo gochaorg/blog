@@ -46,6 +46,7 @@ RUN apt-get update \
         iputils-ping \
         jq \
         lftp \
+        libcap2-bin \
         man-db \
         manpages \
         mc \
@@ -58,6 +59,7 @@ RUN apt-get update \
         tree \
         unzip \
         wget \
+        xz-utils \
         zip \
     && rm -rf /var/lib/apt/lists/*
 
