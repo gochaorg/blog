@@ -25,12 +25,67 @@ RUN apt-get update \
         vim-tiny \
     && rm -rf /var/lib/apt/lists/*
 
-# Непривилегированный пользователь lab с sudo без пароля:
-# так удобно доустанавливать пакеты для разовых экспериментов.
+# Удалённый доступ для редактирования файлов и администрирования:
+# openssh-server — SSH и SFTP, vsftpd — FTP-сервер.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        openssh-server \
+        vsftpd \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /run/sshd /var/run/vsftpd/empty \
+    && ssh-keygen -A
+
+# Инструменты для практических занятий курса:
+# curl/wget/jq/openssl/rsync/mc, сетевые утилиты, man, file, tree, архивы.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash-completion \
+        curl \
+        dnsutils \
+        file \
+        iputils-ping \
+        jq \
+        lftp \
+        man-db \
+        manpages \
+        mc \
+        openssl \
+        psmisc \
+        rsync \
+        socat \
+        tar \
+        traceroute \
+        tree \
+        unzip \
+        wget \
+        zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Непривилегированный пользователь lab с sudo без пароля.
+# Пароль lab:lab нужен только для учебного стенда!
+# SSH: вход по паролю для lab, root запрещён; SFTP обслуживает openssh-sftp-server.
 RUN useradd --create-home --uid 1000 --shell /bin/bash lab \
+    && echo 'lab:lab' | chpasswd \
     && echo 'lab ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/lab \
-    && chmod 0440 /etc/sudoers.d/lab
+    && chmod 0440 /etc/sudoers.d/lab \
+    && printf '%s\n' \
+        'PasswordAuthentication yes' \
+        'PubkeyAuthentication yes' \
+        'PermitRootLogin no' \
+        > /etc/ssh/sshd_config.d/10-posix-lab.conf \
+    && chmod 0644 /etc/ssh/sshd_config.d/10-posix-lab.conf \
+    && printf '%s\n' '[ -t 0 ] && cd /lab' > /etc/profile.d/posix-lab-cwd.sh \
+    && chmod 0644 /etc/profile.d/posix-lab-cwd.sh
+
+COPY vsftpd.conf /etc/vsftpd.conf
+COPY entrypoint.sh /usr/local/bin/posix-lab-entrypoint
+RUN chmod 0755 /usr/local/bin/posix-lab-entrypoint
 
 USER lab
 WORKDIR /lab
+
+# SSH (22), FTP (21) и пассивный диапазон FTP (21000-21010)
+EXPOSE 22 21 21000-21010
+
+ENTRYPOINT ["/usr/local/bin/posix-lab-entrypoint"]
 CMD ["bash"]

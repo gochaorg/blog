@@ -15,6 +15,10 @@ command -v lsof >/dev/null && echo "lsof: $(lsof -v 2>&1 | head -n 1)" || echo "
 command -v ss >/dev/null && echo "ss: $(ss -V 2>&1)" || echo "ss: недоступен"
 
 echo
+echo "== Удалённый доступ =="
+ss -ltn | grep -E 'State|:(21|22)[[:space:]]' || echo "службы sshd/vsftpd не запущены"
+
+echo
 echo "== Дескрипторы текущего процесса ls =="
 ls -l /proc/self/fd
 

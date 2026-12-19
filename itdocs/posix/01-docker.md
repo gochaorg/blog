@@ -10,8 +10,11 @@
 itdocs/posix/
 ├── README.md
 ├── 01-docker.md
+├── 02-admin-remote.md
 └── docker/
     ├── Dockerfile
+    ├── entrypoint.sh
+    ├── vsftpd.conf
     ├── run.sh
     ├── run.ps1
     ├── smoke-test.sh
@@ -30,7 +33,11 @@ itdocs/posix/
 | `procps` | `ps`, `top` и другие утилиты |
 | `iproute2` | `ss` — сокеты |
 | `netcat-openbsd` | простые TCP/UNIX-сокеты для опытов |
+| `openssh-server` | SSH-доступ и SFTP для удалённого редактирования файлов |
+| `vsftpd` | FTP-сервер для учебных опытов и работы с файлами по FTP |
 | `sudo` | доустановка пакетов внутри контейнера |
+
+При старте контейнера `entrypoint.sh` автоматически запускает `sshd` (порт 22 внутри контейнера) и `vsftpd` (порт 21). Наружу они публикуются только на `127.0.0.1`: SSH — порт `2222`, FTP — порт `2121`, пассивный диапазон FTP — `21000-21010`. Подробности подключения — в [02-admin-remote.md](02-admin-remote.md).
 
 Пользователь внутри контейнера — `lab` (UID 1000), у него есть `sudo` без пароля. Это учебный стенд, а не образ для продакшена.
 
@@ -127,6 +134,9 @@ Linux:
 ```bash
 docker run --rm -it \
   --cap-add=SYS_PTRACE \
+  -p 127.0.0.1:2222:22 \
+  -p 127.0.0.1:2121:21 \
+  -p 127.0.0.1:21000-21010:21000-21010 \
   -v "$(pwd):/lab" \
   -w /lab \
   posix-lab bash
@@ -137,6 +147,9 @@ Windows PowerShell:
 ```powershell
 docker run --rm -it `
   --cap-add=SYS_PTRACE `
+  -p 127.0.0.1:2222:22 `
+  -p 127.0.0.1:2121:21 `
+  -p 127.0.0.1:21000-21010:21000-21010 `
   -v "${PWD}:/lab" `
   -w /lab `
   posix-lab bash
@@ -149,9 +162,14 @@ docker run --rm -it `
 | `--rm` | удалить контейнер после выхода |
 | `-it` | интерактивный терминал |
 | `--cap-add=SYS_PTRACE` | разрешить `strace` |
+| `-p 127.0.0.1:2222:22` | SSH контейнера доступен на `localhost:2222` |
+| `-p 127.0.0.1:2121:21` | FTP-управление на `localhost:2121` |
+| `-p 127.0.0.1:21000-21010:21000-21010` | пассивный режим FTP |
 | `-v ...:/lab` | смонтировать `itdocs/posix` в `/lab` |
 | `-w /lab` | стартовать в каталоге `/lab` |
 | `posix-lab bash` | запустить bash в образе `posix-lab` |
+
+Порты привязаны к `127.0.0.1`, чтобы SSH и FTP были доступны только с вашей машины, а не из сети. Если порт `2222` или `2121` занят, его можно изменить через переменные `POSIX_SSH_PORT` и `POSIX_FTP_PORT` при запуске через `run.sh`/`run.ps1`.
 
 После запуска приглашение будет выглядеть примерно так:
 
@@ -183,6 +201,11 @@ openjdk version "17.x.x" ...
 strace -- version ...
 lsof: ...
 ss: ...
+
+== Удалённый доступ ==
+State Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0 128 0.0.0.0:22 0.0.0.0:*
+LISTEN 0 32 0.0.0.0:21 0.0.0.0:*
 
 == Дескрипторы текущего процесса ls ==
 ...
@@ -256,6 +279,7 @@ docker build -t posix-lab itdocs/posix/docker
    ```bash
    ls -l /proc/self/fd
    ```
+6. Для редактирования и администрирования по SSH/SFTP/FTP используйте [02-admin-remote.md](02-admin-remote.md).
 
 ## 7. Типичные проблемы
 
@@ -300,3 +324,5 @@ docker image rm posix-lab
 - [ ] `bash /lab/docker/smoke-test.sh` завершается без ошибок.
 - [ ] Мини-примеры на C, Python и Java выполняются.
 - [ ] `ls -l /proc/self/fd` внутри контейнера показывает файловые дескрипторы.
+- [ ] `ss -ltn` внутри контейнера показывает порты `21` и `22`.
+- [ ] Удалённое подключение по SSH/SFTP/FTP проверено по [02-admin-remote.md](02-admin-remote.md).
