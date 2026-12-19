@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Самопроверка: верные и ложные утверждения</title>
+  <meta name="description" content="Самопроверка знаний по курсу POSIX: модули 01–11.">
+  <style>
+/* Общие стили для страниц самопроверки курса POSIX.
+   Файл статический: работает на GitHub Pages без сборки и внешних зависимостей. */
+:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel-soft: #f0f4fa;
+  --text: #1b2430;
+  --muted: #5b6777;
+  --border: #d8e0ea;
+  --accent: #2563eb;
+  --accent-soft: #e8f0ff;
+  --ok: #15803d;
+  --ok-soft: #e8f7ed;
+  --warn: #b45309;
+  --warn-soft: #fff5e6;
+  --bad: #b91c1c;
+  --bad-soft: #fdecec;
+  --shadow: 0 8px 24px rgba(24, 39, 75, 0.08);
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f141b;
+    --panel: #171e28;
+    --panel-soft: #1d2633;
+    --text: #e6edf5;
+    --muted: #9aa8b9;
+    --border: #2c3949;
+    --accent: #6ea8ff;
+    --accent-soft: #1b2b46;
+    --ok: #4ade80;
+    --ok-soft: #123021;
+    --warn: #fbbf24;
+    --warn-soft: #33250b;
+    --bad: #f87171;
+    --bad-soft: #3a1717;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand strong { font-size: 1.05rem; }
+.brand span { color: var(--muted); font-size: 0.9rem; }
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nav a {
+  text-decoration: none;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.nav a.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.hero {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  line-height: 1.2;
+}
+
+.hero p { margin: 8px 0 0; color: var(--muted); }
+
+.mode-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  font-size: 0.93rem;
+}
+
+.summary {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.overall {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 260px;
+  flex: 1 1 320px;
+}
+
+.ring {
+  --pct: 0;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--panel-soft) 0);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+
+.ring span {
+  position: relative;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.overall-text h2 { margin: 0; font-size: 1.02rem; }
+.overall-text p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button, .button {
+  font: inherit;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  padding: 9px 13px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:hover, .button:hover { border-color: var(--accent); }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.danger { color: var(--bad); }
+
+.progress-line {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--panel-soft);
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.progress-line > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.score-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--panel);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.score-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+.score-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+.score-head b { font-weight: 650; }
+.score-head .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.score-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-soft);
+  margin: 7px 0 6px;
+  overflow: hidden;
+}
+
+.score-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.score-card.level-strong .score-bar > i { background: var(--ok); }
+.score-card.level-mid .score-bar > i { background: var(--warn); }
+.score-card.level-low .score-bar > i { background: var(--bad); }
+
+.score-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.score-meta .level { color: var(--text); }
+
+.module {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 16px 0;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.module-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+
+.module-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.module-header h2 .num {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.module-header .subtitle {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin: 3px 0 0;
+}
+
+.module-header .links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+.module-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  flex: 1 1 260px;
+  justify-content: flex-end;
+}
+
+.module-score .bar {
+  flex: 1;
+  height: 8px;
+  min-width: 80px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.module-score .bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.module-score .text {
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.module.level-strong .module-score .bar > i { background: var(--ok); }
+.module.level-mid .module-score .bar > i { background: var(--warn); }
+.module.level-low .module-score .bar > i { background: var(--bad); }
+
+.statements {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.statement {
+  border-bottom: 1px solid var(--border);
+}
+
+.statement:last-child { border-bottom: 0; }
+
+.statement-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.statement-row:hover { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+
+.statement input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  flex: 0 0 20px;
+  cursor: pointer;
+}
+
+.statement-body { flex: 1; min-width: 0; }
+
+.statement-text {
+  display: block;
+  font-size: 0.97rem;
+  cursor: pointer;
+}
+
+.statement-verify .statement-row { padding-left: 18px; }
+.statement-verify .statement-text { cursor: default; }
+
+.answer-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+
+.answer-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  cursor: pointer;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-soft);
+}
+
+.answer-option:hover { border-color: var(--accent); }
+
+.answer-option input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.statement-result {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  display: none;
+}
+
+.statement.revealed .statement-result { display: block; }
+
+.statement-result .verdict {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.statement-result.correct {
+  background: var(--ok-soft);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
+}
+
+.statement-result.correct .verdict { color: var(--ok); }
+
+.statement-result.wrong {
+  background: var(--bad-soft);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--border));
+}
+
+.statement-result.wrong .verdict { color: var(--bad); }
+
+.statement-result.neutral {
+  background: var(--panel-soft);
+  border: 1px solid var(--border);
+}
+
+.statement-result.neutral .verdict { color: var(--muted); }
+
+.statement-result .why { color: var(--text); }
+
+.statement-result .status-line {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin-top: 12px;
+}
+
+.legend label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+.footer-note {
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin-top: 28px;
+  text-align: center;
+}
+
+.legend-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+
+.legend-box h2 { margin: 0 0 8px; font-size: 1.05rem; }
+
+.level-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.level-table th, .level-table td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.level-table th { color: var(--muted); font-weight: 600; }
+
+.level-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+
+@media (max-width: 640px) {
+  .page { padding: 14px 10px 48px; }
+  .statement-row { padding: 11px 12px; }
+  .module-header { padding: 13px 12px; }
+  .summary { position: static; }
+  .module-score { justify-content: flex-start; }
+}
+
+@media print {
+  body { background: #fff; }
+  .summary { position: static; }
+  .actions, .nav { display: none; }
+  .module { break-inside: avoid; box-shadow: none; }
+}
+
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script>
+/* Общая логика страниц самопроверки курса POSIX.
+   Работает как обычные статические файлы GitHub Pages (без сервера и сборки). */
+(function (SC) {
+  "use strict";
+
+  SC.modules = [];
+
+  SC.registerModule = function (mod) {
+    if (!mod || !mod.id || !Array.isArray(mod.statements)) {
+      throw new Error("Некорректное описание модуля");
+    }
+    SC.modules.push(mod);
+  };
+
+  SC.sortModules = function () {
+    SC.modules.sort(function (a, b) {
+      return String(a.num || a.id).localeCompare(String(b.num || b.id));
+    });
+  };
+  SC.sortModules();
+
+  SC.storageKey = function (mode, moduleId) {
+    return "posix-self-check:" + mode + ":" + moduleId;
+  };
+
+  SC.readSaved = function (mode, moduleId, length) {
+    try {
+      var raw = localStorage.getItem(SC.storageKey(mode, moduleId));
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr) || arr.length !== length) return [];
+      return arr.map(function (v) {
+        if (mode === "confidence") return Boolean(v);
+        if (v === true) return true;
+        if (v === false) return false;
+        return null;
+      });
+    } catch (e) {
+      return [];
+    }
+  };
+
+  SC.writeSaved = function (mode, moduleId, arr) {
+    try {
+      localStorage.setItem(SC.storageKey(mode, moduleId), JSON.stringify(arr));
+    } catch (e) {
+      /* localStorage может быть недоступен в приватном режиме — просто пропускаем */
+    }
+  };
+
+  SC.esc = function (s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  };
+
+  /* Уровень понимания по проценту правильных ответов. */
+  SC.levelFor = function (pct, answered) {
+    if (!answered) {
+      return { key: "none", label: "Пока нет ответов", short: "—", hint: "Отметьте утверждения, чтобы получить оценку." };
+    }
+    if (pct >= 90) return { key: "strong", label: "Отлично", short: "отлично", hint: "Тема освоена уверенно, можно переходить к практике и задачам со звёздочкой." };
+    if (pct >= 75) return { key: "strong", label: "Хорошо", short: "хорошо", hint: "Основа уверенная; разберите отдельные ошибки и повторите спорные места." };
+    if (pct >= 50) return { key: "mid", label: "Средне", short: "средне", hint: "База есть, но есть пробелы — вернитесь к теории по неверным пунктам и практике." };
+    if (pct >= 25) return { key: "low", label: "Слабо", short: "слабо", hint: "Тема требует повторного изучения: прочитайте теорию и выполните практику заново." };
+    return { key: "low", label: "Очень слабо", short: "очень слабо", hint: "Начните с теории модуля и разберите примеры вывода команд." };
+  };
+
+  /* Детерминированное перемешивание: порядок одинаков при каждом открытии страницы,
+     поэтому сохранённые ответы не «съезжают» между индексами. */
+  SC.shuffleDeterministic = function (list, seedText) {
+    var arr = list.slice();
+    var seed = 2166136261 >>> 0;
+    for (var i = 0; i < seedText.length; i++) {
+      seed = Math.imul(seed ^ seedText.charCodeAt(i), 16777619) >>> 0;
+    }
+    function nextRandom() {
+      seed = (seed + 0x6D2B79F5) >>> 0;
+      var t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var j = arr.length - 1; j > 0; j--) {
+      var k = Math.floor(nextRandom() * (j + 1));
+      var tmp = arr[j];
+      arr[j] = arr[k];
+      arr[k] = tmp;
+    }
+    return arr;
+  };
+
+  /* Равномерно распределяет меньшинство (обычно ложные утверждения) среди
+     большинства, сохраняя случайный порядок внутри каждой группы. */
+  SC.spreadStatements = function (list, seedText) {
+    var shuffled = SC.shuffleDeterministic(list, seedText);
+    var left = [];
+    var right = [];
+    shuffled.forEach(function (st) {
+      if (st.t) left.push(st); else right.push(st);
+    });
+    if (!left.length || !right.length) return shuffled;
+    var minority = right.length <= left.length ? right : left;
+    var majority = right.length <= left.length ? left : right;
+    var total = shuffled.length;
+    var m = minority.length;
+    var positions = {};
+    var used = {};
+    for (var k = 0; k < m; k++) {
+      var pos = Math.floor((k + 0.5) * total / m);
+      while (used[pos]) pos = (pos + 1) % total;
+      used[pos] = true;
+      positions[pos] = minority[k];
+    }
+    var result = [];
+    var majIdx = 0;
+    for (var i = 0; i < total; i++) {
+      result.push(positions[i] ? positions[i] : majority[majIdx++]);
+    }
+    return result;
+  };
+
+  /* В режиме «Я знаю» показываем только положительные утверждения (t: true).
+     В режиме проверки — все, включая ложные (t: false), в детерминированно
+     перемешанном порядке, чтобы верные и ложные шли вперемешку. */
+  SC.activeStatements = function (mode, mod) {
+    if (mode === "confidence") {
+      return mod.statements.filter(function (st) { return st.t; });
+    }
+    return SC.spreadStatements(mod.statements, mod.id);
+  };
+
+  /* Правильный ответ: в режиме «Я знаю» — отметить утверждение,
+     в режиме проверки — выбрать «верно» для t: true и «неверно» для t: false.
+     Отсутствие ответа (null) правильным не считается. */
+  SC.isCorrect = function (statement, answer) {
+    if (answer === null || answer === undefined) return false;
+    return Boolean(answer) === Boolean(statement.t);
+  };
+
+  SC.makeUnique = function () {
+    var counter = 0;
+    return function (prefix) {
+      counter += 1;
+      return (prefix || "u") + "-" + counter;
+    };
+  };
+
+  SC.renderPage = function (options) {
+    var mode = options.mode;
+    var isVerify = mode === "verify";
+    var root = document.getElementById("app");
+    if (!root) return;
+    if (!SC.modules.length) {
+      root.innerHTML = '<div class="hero"><h1>Модули не загружены</h1><p>Проверьте, что файлы из каталога <code>modules/</code> подключены в HTML.</p></div>';
+      return;
+    }
+
+    SC.sortModules();
+    var makeId = SC.makeUnique();
+    var state = {}; // moduleId -> boolean[] (confidence) или (true|false|null)[] (verify)
+
+    SC.modules.forEach(function (mod) {
+      var list = SC.activeStatements(mode, mod);
+      var saved = SC.readSaved(mode, mod.id, list.length);
+      if (saved.length === list.length) {
+        state[mod.id] = saved;
+      } else {
+        state[mod.id] = new Array(list.length).fill(isVerify ? null : false);
+      }
+    });
+
+    var html = [];
+    html.push('<div class="page">');
+
+    // Верхняя навигация
+    html.push('<div class="topbar">');
+    html.push('<div class="brand"><strong>POSIX · самопроверка</strong><span>Учебный курс: bash и Linux</span></div>');
+    html.push('<nav class="nav" aria-label="Навигация">');
+    html.push('<a href="index.html"' + (!isVerify ? ' class="active"' : "") + '>Я знаю</a>');
+    html.push('<a href="verify.html"' + (isVerify ? ' class="active"' : "") + '>Проверка утверждений</a>');
+    html.push('<a href="#levels">Как считается оценка</a>');
+    html.push('</nav>');
+    html.push('</div>');
+
+    // Заголовок
+    html.push('<section class="hero">');
+    html.push('<h1>' + SC.esc(options.title) + '</h1>');
+    html.push('<p>' + SC.esc(options.lead) + '</p>');
+    html.push('<div class="mode-note">' + options.note + '</div>');
+    html.push('</section>');
+
+    // Сводка
+    html.push('<section class="summary" aria-live="polite">');
+    html.push('<div class="summary-top">');
+    html.push('<div class="overall">');
+    html.push('<div class="ring" id="overall-ring"><span id="overall-pct">0%</span></div>');
+    html.push('<div class="overall-text"><h2 id="overall-title">Общий результат</h2><p id="overall-hint">Отметьте утверждения в модулях ниже.</p></div>');
+    html.push('</div>');
+    html.push('<div class="actions">');
+    html.push('<button type="button" id="btn-reveal">Показать разбор</button>');
+    html.push('<button type="button" id="btn-hide">Скрыть разбор</button>');
+    html.push('<button type="button" class="danger" id="btn-reset">Сбросить ответы</button>');
+    html.push('</div>');
+    html.push('</div>');
+    html.push('<div class="progress-line"><i id="overall-progress"></i></div>');
+    html.push('<div class="module-scores" id="module-scores"></div>');
+    html.push('<div class="legend">');
+    html.push('<span>Обозначения:</span>');
+    html.push('<label><input type="checkbox" id="auto-reveal"> показывать разбор сразу после ответа</label>');
+    html.push('<label><input type="checkbox" id="only-errors"> ' + (isVerify ? "в разборе показывать только ошибки" : "в разборе показывать только неотмеченные пункты") + '</label>');
+    html.push('</div>');
+    html.push('</section>');
+
+    // Легенда уровней
+    html.push('<section class="legend-box" id="levels">');
+    html.push('<h2>Как считается оценка</h2>');
+    if (!isVerify) {
+      html.push('<p>В каждом модуле перечислены утверждения «я знаю и могу воспроизвести самостоятельно». ' +
+        'Отмечайте только те, которые действительно умеете выполнить без подсказки. ' +
+        'Оценка модуля — доля отмеченных утверждений от общего числа пунктов модуля: ' +
+        'отмечено — значит, тема освоена; не отмечено — зона для повторения.</p>');
+    } else {
+      html.push('<p>В каждом модуле утверждения перемешаны: часть верна, часть — типичные заблуждения. ' +
+        'Для каждого утверждения выберите <b>«Верно»</b> или <b>«Неверно»</b>. ' +
+        'Оценка модуля — доля правильных ответов от общего числа утверждений модуля: ' +
+        'неотвеченные пункты не засчитываются, поэтому указывайте ответ для каждого утверждения.</p>');
+    }
+    html.push('<table class="level-table"><thead><tr><th>Процент</th><th>Уровень</th><th>Что это значит</th></tr></thead><tbody>');
+    html.push('<tr><td>90–100%</td><td><span class="level-badge">Отлично</span></td><td>Тема освоена уверенно, можно переходить к практике и задачам со звёздочкой.</td></tr>');
+    html.push('<tr><td>75–89%</td><td><span class="level-badge">Хорошо</span></td><td>Основа уверенная; разберите отдельные ошибки и повторите спорные места.</td></tr>');
+    html.push('<tr><td>50–74%</td><td><span class="level-badge">Средне</span></td><td>База есть, но есть пробелы — вернитесь к теории по неверным пунктам и практике.</td></tr>');
+    html.push('<tr><td>25–49%</td><td><span class="level-badge">Слабо</span></td><td>Тема требует повторного изучения: прочитайте теорию и выполните практику заново.</td></tr>');
+    html.push('<tr><td>0–24%</td><td><span class="level-badge">Очень слабо</span></td><td>Начните с теории модуля и разберите примеры вывода команд.</td></tr>');
+    html.push('</tbody></table>');
+    html.push('</section>');
+
+    // Модули
+    SC.modules.forEach(function (mod) {
+      var list = SC.activeStatements(mode, mod);
+      html.push('<section class="module" id="module-' + SC.esc(mod.id) + '" data-module="' + SC.esc(mod.id) + '">');
+      html.push('<div class="module-header">');
+      html.push('<div>');
+      html.push('<h2><span class="num">' + SC.esc(mod.num || "") + '</span> ' + SC.esc(mod.title) + '</h2>');
+      html.push('<p class="subtitle">' + SC.esc(mod.subtitle || "") + '</p>');
+      html.push('<div class="links">');
+      if (mod.theory) html.push('<a href="' + SC.esc(mod.theory) + '">Теория</a>');
+      if (mod.practice) html.push('<a href="' + SC.esc(mod.practice) + '">Практика</a>');
+      html.push('</div>');
+      html.push('</div>');
+      html.push('<div class="module-score">');
+      html.push('<div class="bar"><i data-bar="' + SC.esc(mod.id) + '"></i></div>');
+      html.push('<span class="text" data-score="' + SC.esc(mod.id) + '">0 / ' + list.length + '</span>');
+      html.push('</div>');
+      html.push('</div>');
+
+      html.push('<ol class="statements">');
+      list.forEach(function (st, idx) {
+        var cbId = makeId("cb");
+        var radioName = makeId("ans");
+        html.push('<li class="statement' + (isVerify ? ' statement-verify' : '') + '" data-module="' + SC.esc(mod.id) + '" data-index="' + idx + '" data-true="' + (st.t ? "1" : "0") + '">');
+        html.push('<div class="statement-row">');
+        if (!isVerify) {
+          html.push('<input type="checkbox" id="' + cbId + '" data-check="' + SC.esc(mod.id) + '" data-index="' + idx + '" aria-label="Утверждение ' + (idx + 1) + '">');
+          html.push('<div class="statement-body">');
+          html.push('<label class="statement-text" for="' + cbId + '">' + SC.esc(st.text) + '</label>');
+        } else {
+          html.push('<div class="statement-body">');
+          html.push('<div class="statement-text">' + SC.esc(st.text) + '</div>');
+          html.push('<div class="answer-options" role="radiogroup" aria-label="Выберите ответ для утверждения ' + (idx + 1) + '">');
+          html.push('<label class="answer-option"><input type="radio" name="' + radioName + '" value="1" data-answer="' + SC.esc(mod.id) + '" data-index="' + idx + '"> Верно</label>');
+          html.push('<label class="answer-option"><input type="radio" name="' + radioName + '" value="0" data-answer="' + SC.esc(mod.id) + '" data-index="' + idx + '"> Неверно</label>');
+          html.push('</div>');
+        }
+        html.push('<div class="statement-result" aria-live="polite"></div>');
+        html.push('</div>');
+        html.push('</div>');
+        html.push('</li>');
+      });
+      html.push('</ol>');
+      html.push('</section>');
+    });
+
+    html.push('<p class="footer-note">Файл автономный: работает локально и на GitHub Pages без сервера и внешних библиотек. ' +
+      'Ответы сохраняются в localStorage браузера. <a href="README.md">Описание и как добавить модуль</a>.</p>');
+    html.push('</div>');
+
+    root.innerHTML = html.join("");
+
+    var autoReveal = document.getElementById("auto-reveal");
+    var onlyErrors = document.getElementById("only-errors");
+    var revealAllMode = false; // нажата ли кнопка «Показать разбор»
+
+    function moduleById(id) {
+      return SC.modules.filter(function (m) { return m.id === id; })[0];
+    }
+
+    function isAnswered(value) {
+      return isVerify ? (value === true || value === false) : Boolean(value);
+    }
+
+    function pctFor(modId) {
+      var mod = moduleById(modId);
+      var list = SC.activeStatements(mode, mod);
+      var arr = state[modId];
+      var correct = 0;
+      var answered = 0;
+      list.forEach(function (st, i) {
+        var value = arr[i];
+        if (isAnswered(value)) answered += 1;
+        if (SC.isCorrect(st, value)) correct += 1;
+      });
+      var total = list.length;
+      var pct = 0;
+      if (total) {
+        pct = Math.round((correct / total) * 100);
+        if (correct < total && pct === 100) pct = 99;
+      }
+      return { correct: correct, answered: answered, total: total, pct: pct };
+    }
+
+    function renderResultsFor(moduleEl) {
+      var modId = moduleEl.getAttribute("data-module");
+      var mod = moduleById(modId);
+      var list = SC.activeStatements(mode, mod);
+      var arr = state[modId];
+      var stat = pctFor(modId);
+      var lvl = SC.levelFor(stat.pct, stat.answered);
+
+      moduleEl.classList.remove("level-strong", "level-mid", "level-low");
+      if (stat.answered) moduleEl.classList.add("level-" + lvl.key);
+
+      var bar = moduleEl.querySelector('[data-bar="' + modId + '"]');
+      if (bar) bar.style.width = stat.pct + "%";
+      var scoreText = moduleEl.querySelector('[data-score="' + modId + '"]');
+      if (scoreText) scoreText.textContent = stat.correct + " / " + stat.total + " · " + stat.pct + "% · " + lvl.short;
+
+      moduleEl.querySelectorAll(".statement").forEach(function (li) {
+        var idx = Number(li.getAttribute("data-index"));
+        var st = list[idx];
+        var value = arr[idx];
+        var answered = isAnswered(value);
+        var correct = SC.isCorrect(st, value);
+        var result = li.querySelector(".statement-result");
+
+        var shouldReveal = revealAllMode || autoReveal.checked;
+        if (onlyErrors.checked) {
+          if (isVerify) {
+            shouldReveal = answered && !correct;
+          } else {
+            shouldReveal = !value;
+          }
+        }
+
+        li.classList.toggle("revealed", shouldReveal);
+        if (!result) return;
+
+        if (!shouldReveal) {
+          result.innerHTML = "";
+          return;
+        }
+
+        var resultState;
+        var verdict;
+        var statusLine;
+        var truthLine = "";
+
+        if (!isVerify) {
+          var checked = Boolean(value);
+          resultState = checked ? "correct" : "wrong";
+          verdict = checked ? "Засчитано" : "Пока нет";
+          statusLine = checked
+            ? "Вы отметили: «Да, я знаю и могу воспроизвести»."
+            : "Вы не отметили утверждение — пока не готовы это воспроизвести.";
+        } else {
+          truthLine = st.t ? "Утверждение верное." : "Утверждение ложное.";
+          if (!answered) {
+            resultState = "neutral";
+            verdict = "Нет ответа";
+            statusLine = "Вы не выбрали ответ.";
+          } else {
+            resultState = correct ? "correct" : "wrong";
+            verdict = correct ? "Верно" : "Неверно";
+            statusLine = value
+              ? "Ваш ответ: утверждение верное (согласен)."
+              : "Ваш ответ: утверждение ложное (не согласен).";
+          }
+        }
+
+        result.className = "statement-result " + resultState;
+        result.innerHTML =
+          '<div class="verdict">' + SC.esc(verdict) + '</div>' +
+          '<div class="status-line">' + SC.esc(statusLine) + (truthLine ? " " + SC.esc(truthLine) : "") + '</div>' +
+          '<div class="why">' + SC.esc(st.why || "") + '</div>';
+      });
+    }
+
+    function renderSummary() {
+      var totalCorrect = 0;
+      var totalQuestions = 0;
+      var totalAnswered = 0;
+      var cards = [];
+
+      SC.modules.forEach(function (mod) {
+        var stat = pctFor(mod.id);
+        totalCorrect += stat.correct;
+        totalQuestions += stat.total;
+        totalAnswered += stat.answered;
+        var lvl = SC.levelFor(stat.pct, stat.answered);
+        var cardClass = stat.answered ? "level-" + lvl.key : "";
+        cards.push(
+          '<a class="score-card ' + cardClass + '" href="#module-' + SC.esc(mod.id) + '">' +
+            '<div class="score-head"><b>' + SC.esc(mod.num || "") + ' · ' + SC.esc(mod.title) + '</b><span class="num">' + stat.pct + '%</span></div>' +
+            '<div class="score-bar"><i style="width:' + stat.pct + '%"></i></div>' +
+            '<div class="score-meta"><span class="level">' + SC.esc(lvl.label) + '</span><span>' + stat.correct + ' / ' + stat.total + '</span></div>' +
+          '</a>'
+        );
+      });
+
+      var pct = totalQuestions ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+      if (totalQuestions && totalCorrect < totalQuestions && pct === 100) pct = 99;
+      var lvlAll = SC.levelFor(pct, totalAnswered);
+      var ring = document.getElementById("overall-ring");
+      ring.style.setProperty("--pct", String(pct));
+      document.getElementById("overall-pct").textContent = pct + "%";
+      document.getElementById("overall-title").textContent = "Общий результат: " + lvlAll.label;
+      document.getElementById("overall-hint").textContent =
+        "Правильных: " + totalCorrect + " из " + totalQuestions + " · " +
+        (isVerify ? "отвечено" : "отмечено") + ": " + totalAnswered + " из " + totalQuestions + ". " + lvlAll.hint;
+      document.getElementById("overall-progress").style.width = pct + "%";
+      document.getElementById("module-scores").innerHTML = cards.join("");
+    }
+
+    function refreshAll() {
+      SC.modules.forEach(function (mod) {
+        var el = document.getElementById("module-" + mod.id);
+        if (el) renderResultsFor(el);
+      });
+      renderSummary();
+    }
+
+    function findControls(modId, idx) {
+      return Array.prototype.filter.call(
+        root.querySelectorAll("input[data-check], input[data-answer]"),
+        function (el) {
+          return el.getAttribute("data-check") === modId || el.getAttribute("data-answer") === modId;
+        }
+      ).filter(function (el) {
+        return el.getAttribute("data-index") === String(idx);
+      });
+    }
+
+    // Восстановление сохранённых ответов
+    SC.modules.forEach(function (mod) {
+      var arr = state[mod.id];
+      arr.forEach(function (value, idx) {
+        var controls = findControls(mod.id, idx);
+        controls.forEach(function (el) {
+          if (!isVerify) {
+            el.checked = Boolean(value);
+          } else {
+            el.checked = value === true ? el.value === "1" : (value === false ? el.value === "0" : false);
+          }
+        });
+      });
+    });
+
+    // Обработчики ответов
+    root.querySelectorAll("input[data-check]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var modId = cb.getAttribute("data-check");
+        var idx = Number(cb.getAttribute("data-index"));
+        state[modId][idx] = cb.checked;
+        SC.writeSaved(mode, modId, state[modId]);
+        refreshAll();
+      });
+    });
+
+    root.querySelectorAll("input[data-answer]").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (!radio.checked) return;
+        var modId = radio.getAttribute("data-answer");
+        var idx = Number(radio.getAttribute("data-index"));
+        state[modId][idx] = radio.value === "1";
+        SC.writeSaved(mode, modId, state[modId]);
+        refreshAll();
+      });
+    });
+
+    document.getElementById("btn-reveal").addEventListener("click", function () {
+      revealAllMode = true;
+      refreshAll();
+    });
+
+    document.getElementById("btn-hide").addEventListener("click", function () {
+      revealAllMode = false;
+      autoReveal.checked = false;
+      onlyErrors.checked = false;
+      refreshAll();
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", function () {
+      if (!window.confirm("Сбросить все ответы на этой странице?")) return;
+      SC.modules.forEach(function (mod) {
+        var list = SC.activeStatements(mode, mod);
+        state[mod.id] = new Array(list.length).fill(isVerify ? null : false);
+        SC.writeSaved(mode, mod.id, state[mod.id]);
+        list.forEach(function (st, idx) {
+          findControls(mod.id, idx).forEach(function (el) { el.checked = false; });
+        });
+      });
+      revealAllMode = false;
+      autoReveal.checked = false;
+      onlyErrors.checked = false;
+      refreshAll();
+    });
+
+    autoReveal.addEventListener("change", refreshAll);
+    onlyErrors.addEventListener("change", refreshAll);
+
+    refreshAll();
+  };
+})(globalThis.SelfCheck = globalThis.SelfCheck || {});
+
+  </script>
+  <script>
+/* ===== 01-shell-basics.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "01-shell-basics",
+    num: "01",
+    title: "Осознание различий",
+    subtitle: "Терминал и shell, файлы и пути, права, окружение",
+    theory: "../01-shell-basics/theory/theory.md",
+    practice: "../01-shell-basics/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, чем эмулятор терминала отличается от shell, и показать это через запуск вложенного bash и два разных PID.", why: "Терминал — окно/устройство ввода-вывода, shell — программа-интерпретатор. Вложенный bash получает новый PID, а PID родительского shell остаётся прежним." },
+      { t: true, text: "Могу объяснить, почему ls — это отдельная программа, а cd — встроенная команда оболочки.", why: "ls — внешний исполняемый файл из PATH; cd должна менять текущий каталог самого shell, поэтому это встроенная команда (builtin)." },
+      { t: true, text: "Могу показать, что дерево файлов Linux начинается с корня /, и перечислить назначение /etc, /var, /tmp и /home.", why: "/etc — конфигурация, /var — изменяемые данные и логи, /tmp — временные файлы, /home — домашние каталоги пользователей." },
+      { t: true, text: "Могу объяснить, что диски и разделы в Linux не обозначаются буквами C:/D:, а монтируются в каталоги общего дерева /.", why: "Любой носитель монтируется в точку монтирования внутри единого дерева: например, /, /home, /mnt/data." },
+      { t: true, text: "Могу по lsblk или findmnt определить, какой раздел или ФС смонтированы в / и какие ФС используются.", why: "findmnt показывает цель, источник, тип ФС и опции; lsblk — блочные устройства и их точки монтирования." },
+      { t: true, text: "Могу объяснить, чем отличаются ext4, xfs, tmpfs и файловые системы Windows (NTFS/FAT) по назначению и переносимости.", why: "ext4/xfs — журналируемые ФС Linux для дисков; tmpfs — в памяти; NTFS/FAT — ФС Windows, с ними возможны проблемы прав и прав доступа/регистра." },
+      { t: true, text: "Могу отличить абсолютный путь от относительного и показать, от чего зависит результат относительного пути ../lab.", why: "Абсолютный путь начинается с /; относительный отсчитывается от текущего каталога, поэтому один и тот же ../lab из разных мест указывает в разные места." },
+      { t: true, text: "Могу объяснить, почему ~ раскрывается в домашний каталог и чем /root отличается от /home/lab.", why: "~ — сокращение для $HOME; у root домашний каталог /root, у пользователя lab — /home/lab, это разные каталоги." },
+      { t: true, text: "Могу перечислить, что означают r, w и x для файла и для каталога, и привести пример разницы.", why: "Для файла r — чтение, w — запись, x — запуск; для каталога r — список имён, w — создание/удаление записей, x — проход в каталог и доступ к объектам по имени." },
+      { t: true, text: "Могу перевести права rwxr-x--- в восьмеричную запись 750 и обратно.", why: "rwx = 7, r-x = 5, --- = 0; обратно 750 = rwxr-x---." },
+      { t: true, text: "Могу объяснить, почему для удаления файла важны права на каталог, а не только на сам файл.", why: "Удаление — изменение содержимого каталога; нужны права w и x на каталог, даже если файл принадлежит вам или доступен только для чтения." },
+      { t: true, text: "Могу объяснить, что означают символы -, d, l, p, s, c и b в первом столбце вывода ls -l.", why: "Это тип файла: обычный, каталог, симлинк, FIFO/pipe, сокет, символьное устройство, блочное устройство." },
+      { t: true, text: "Могу создать символическую и жёсткую ссылку и объяснить разницу через ls -li (inode) и поведение при удалении оригинала.", why: "Симлинк — отдельный файл с путём-целью и своим inode; жёсткая ссылка делит тот же inode, данные остаются доступны после удаления одного из имён." },
+      { t: true, text: "Могу показать, что каталоги /proc и /sys — виртуальные файловые системы, содержимое которых генерирует ядро.", why: "Эти ФС существуют в памяти и отражают состояние ядра, процессов и устройств, а не обычные файлы на диске." },
+      { t: true, text: "Могу объяснить фразу «всё есть файл» на примерах устройств, pipe, сокетов и файлов в /proc.", why: "Устройства, каналы и сокеты доступны через файловые дескрипторы и файловые операции, а /proc и /sys показывают внутреннее состояние системы." },
+      { t: true, text: "Могу объяснить, чем переменная shell отличается от переменной окружения, и показать разницу между X=1 и export X=1.", why: "X=1 создаёт локальную переменную shell; export X=1 помечает её для передачи потомкам в окружении (envp)." },
+      { t: true, text: "Могу объяснить, почему дочерний процесс не может изменить переменные окружения родительского shell.", why: "Потомок получает копию окружения при fork/exec; изменения живут в его собственном адресном пространстве и не влияют на родителя." },
+      { t: true, text: "Могу показать разницу между source script.sh и запуском ./script.sh на примере изменения переменной.", why: "source выполняет команды в текущем shell (переменная сохраняется), а ./script.sh запускает отдельный процесс, чьи изменения пропадают при выходе." },
+      { t: true, text: "Могу объяснить, почему PATH влияет на поиск команд и почему ./program запускает файл из текущего каталога, даже если его нет в PATH.", why: "shell ищет имя команды в каталогах PATH; путь с / (включая ./) указывает файл явно и PATH не используется." },
+      { t: true, text: "Могу использовать pwd, ls, cd, cd .., cd - и cd ~ для навигации без подсказок.", why: "pwd — текущий каталог; ls — содержимое; cd .. — вверх; cd - — в предыдущий каталог (OLDPWD); cd ~ — в домашний." },
+      { t: true, text: "Могу объяснить, почему ls без аргументов показывает содержимое текущего каталога, а не всё дерево.", why: "По умолчанию ls перечисляет содержимое текущего рабочего каталога; для обхода дерева нужны параметры или find." },
+      { t: true, text: "Могу объяснить, какие символы в именах файлов требуют кавычек или экранирования и как обращаться с пробелами в путях.", why: "Пробелы, ;, &, |, $, *, ?, [], скобки и кавычки имеют специальное значение для shell; их заключают в кавычки или экранируют обратным слэшем." },
+      { t: true, text: "Могу объяснить, почему Linux чувствителен к регистру имён файлов и команд.", why: "Имена в Linux регистрозависимы: File, file и FILE — разные имена, а Bash и bash — разные команды при поиске." },
+      { t: true, text: "Могу объяснить, как работает перенаправление > для создания файла и чем >> отличается от >.", why: "> открывает файл на запись с усечением/созданием, >> — на запись в конец (дозапись)." },
+      { t: true, text: "Могу объяснить, что выведет command -v ls и чем это отличается от type ls для встроенной команды.", why: "command -v печатает путь или имя встроенной команды; type показывает, как shell интерпретирует имя (встроенная, функция, файл), и поясняет подробнее." },
+      { t: true, text: "Могу объяснить, что произойдёт с файлом, если удалить его имя, но он остаётся открытым в процессе.", why: "Имя из каталога исчезает, но inode и данные остаются, пока открыт последний дескриптор; место освобождается после его закрытия." },
+      { t: true, text: "Могу объяснить, почему /dev/null не занимает место на диске и куда исчезают записанные в него данные.", why: "/dev/null — символьное устройство-приёмник, ядро отбрасывает записанные байты и возвращает успех; это не файл на диске." },
+      { t: true, text: "Могу объяснить, почему пути в Linux разделяются /, а переводы строк в текстовых файлах — LF, и чем это мешает при работе с Windows-файлами.", why: "В Linux / — разделитель каталогов, а перевод строки — один байт LF; файлы Windows с CRLF могут ломать shebang и разбор строк." },
+      { t: true, text: "Могу объяснить, зачем нужны точки входа . и .. и как они используются в относительных путях.", why: ". — текущий каталог, .. — родительский; они позволяют строить относительные пути вида ./file и ../dir." },
+      { t: true, text: "Могу объяснить, что произойдёт при попытке cd в файл, а не в каталог.", why: "cd вернёт ошибку Not a directory и не изменит текущий каталог." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, почему в Linux есть отдельные корневые каталоги для каждого диска, например /C: и /D:.", why: "Нет: в Linux единое дерево от /, а диски монтируются в каталоги (например, /mnt/data). Обозначения C:/D: — из Windows." },
+      { t: false, text: "Могу объяснить, что символ x для каталога означает право запускать программы из этого каталога.", why: "Неверно: x на каталоге — право проходить через каталог (traverse) и обращаться к объектам по имени. Запуск программы зависит от x на файле." },
+      { t: false, text: "Могу объяснить, что chmod 777 безопасен для каталога с секретами, потому что права всё равно проверяются владельцем.", why: "Неверно: 777 разрешает всем читать, изменять и удалять содержимое каталога; владелец не получает дополнительной защиты." },
+      { t: false, text: "Могу объяснить, что переменная X=1, заданная в одном shell, автоматически видна во всех новых процессах без export.", why: "Неверно: без export переменная остаётся локальной для shell и не попадает в окружение дочерних процессов." },
+      { t: false, text: "Могу объяснить, что source запускает скрипт в отдельном процессе, поэтому изменения переменных не сохраняются.", why: "Неверно: source (.) выполняет скрипт в текущем shell, поэтому изменения переменных и функций сохраняются. Отдельный процесс у ./script.sh." },
+      { t: false, text: "Могу объяснить, почему путь /etc/passwd называют относительным, потому что он зависит от текущего каталога.", why: "Неверно: /etc/passwd начинается с / и является абсолютным путём, он не зависит от текущего каталога." },
+      { t: false, text: "Могу объяснить, что > добавляет текст в конец файла, а >> перезаписывает файл.", why: "Наоборот: > перезаписывает (усекает) файл, >> дописывает в конец." },
+      { t: false, text: "Могу объяснить, что права chmod 640 на каталог дают пользователю из группы право войти в этот каталог.", why: "Неверно: у группы есть только r--, без x; для входа в каталог нужно право x (например, 750 или 710)." },
+      { t: false, text: "Могу объяснить, что Linux ищет команду logger в текущем каталоге раньше, чем в PATH, поэтому не нужен ./.", why: "Неверно: текущий каталог обычно не входит в PATH; программу из текущего каталога запускают как ./logger." },
+      { t: false, text: "Могу объяснить, что удаление файла сразу освобождает место на диске, даже если файл открыт процессом.", why: "Неверно: если файл открыт, inode остаётся живым до закрытия последнего дескриптора; место освобождается только после этого." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 02-basic-operations.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "02-basic-operations",
+    num: "02",
+    title: "Основные операции",
+    subtitle: "Справка, история, переменные, перенаправления, файлы, find/grep, время",
+    theory: "../02-basic-operations/theory/theory.md",
+    practice: "../02-basic-operations/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, зачем нужны Tab-завершение и man, и показать, как получить справку по команде и её опциям.", why: "Tab дописывает имена и показывает варианты; man открывает руководство, --help обычно даёт краткую справку." },
+      { t: true, text: "Могу объяснить разницу между man, type и command -v при поиске информации о команде.", why: "man — документация, type объясняет природу команды (builtin/alias/файл), command -v печатает путь или имя." },
+      { t: true, text: "Могу найти и повторно выполнить команду из истории с помощью history, Ctrl+R и !n.", why: "history печатает нумерованный список; Ctrl+R ищет по подстроке; !n повторяет команду с номером n." },
+      { t: true, text: "Могу объяснить разницу между echo и printf, особенно при выводе строк с переменными и экранированием.", why: "printf понимает формат %s/%d и последовательности вроде \\n, предсказуем в скриптах; echo проще, но его поведение с -n/-e зависит от shell." },
+      { t: true, text: "Могу показать разницу между локальной переменной shell (X=1) и переменной окружения (export X=1).", why: "export помечает переменную для передачи в окружение дочерних процессов; локальная видна только текущему shell." },
+      { t: true, text: "Могу объяснить, что делают unset, declare и readonly, и привести пример для каждого.", why: "unset удаляет переменную; declare задаёт атрибуты (например, -i, -a, -A, -x); readonly запрещает изменение." },
+      { t: true, text: "Могу объяснить, почему source script.sh выполняется в текущем shell, а bash script.sh — в отдельном процессе.", why: "source выполняет файл в текущем shell (переменные сохраняются), а новый bash получает копию окружения и его изменения не возвращаются." },
+      { t: true, text: "Могу объяснить разницу между операторами >, >>, <, 2> и 2>&1 и показать пример каждого.", why: "> — stdout с перезаписью, >> — stdout в конец, < — stdin из файла, 2> — stderr в файл, 2>&1 — перенаправить stderr туда же, куда сейчас ведёт stdout." },
+      { t: true, text: "Могу объяснить, почему cmd > all 2>&1 и cmd 2>&1 > all дают разный результат.", why: "Порядок важен: в первом случае stderr копирует уже перенаправленный в файл stdout, во втором — старый stdout (терминал), а затем stdout уходит в файл." },
+      { t: true, text: "Могу объяснить, что делает конвейер cmd1 | cmd2 и почему код возврата по умолчанию берётся от последней команды.", why: "pipe соединяет stdout первой команды со stdin второй; без pipefail статус конвейера — статус последней команды." },
+      { t: true, text: "Могу продемонстрировать разницу между cat file | wc -l и wc -l < file по числу процессов.", why: "В первом случае создаются два процесса и pipe, во втором wc читает файл напрямую через stdin без отдельного cat." },
+      { t: true, text: "Могу объяснить, что такое here-doc, here-string и process substitution, и когда их удобно применять.", why: "<<EOF — многострочный stdin, <<< — строка в stdin, <(cmd) — временный файл/канал с выводом команды." },
+      { t: true, text: "Могу объяснить, почему /dev/null удобно использовать для подавления вывода, и чем отличаются >/dev/null и 2>/dev/null.", why: "Оба перенаправляют поток в приёмник-пустышку: первое — stdout, второе — stderr; чтобы скрыть оба, нужно >/dev/null 2>&1." },
+      { t: true, text: "Могу создать каталоги, файлы, копировать, перемещать и удалять их с помощью mkdir, touch, cp, mv, rm.", why: "mkdir -p создаёт вложенные каталоги, touch обновляет/создаёт файл, cp копирует, mv перемещает/переименовывает, rm удаляет." },
+      { t: true, text: "Могу объяснить, почему rm -rf /path опасно и как безопаснее удалять файлы.", why: "Режим -r удаляет рекурсивно, -f не спрашивает; ошибка в пути может уничтожить данные. Безопаснее проверять путь, использовать кавычки и по возможности избегать -f." },
+      { t: true, text: "Могу объяснить, чем отличаются head, tail, cat, less и more, и когда какой инструмент выбрать.", why: "head/tail — части файла, cat — весь файл в stdout (или склейка), less/more — постраничный просмотр; less умеет прокрутку и поиск." },
+      { t: true, text: "Могу объяснить, как работают шаблоны глоббинга *, ?, [] и почему их раскрывает shell, а не команда.", why: "Shell подставляет подходящие имена файлов до запуска команды; если совпадений нет и не включён nullglob, шаблон остаётся как есть." },
+      { t: true, text: "Могу создать символическую и жёсткую ссылку через ln и объяснить, чем ln -s отличается от ln.", why: "ln без -s создаёт жёсткую ссылку на тот же inode; ln -s — символическую ссылку, хранящую путь." },
+      { t: true, text: "Могу найти файлы по имени, типу, размеру и времени изменения с помощью find.", why: "find ищет по метаданным: -name, -type, -size, -mtime/-mmin, -perm, -user и др." },
+      { t: true, text: "Могу безопасно передать результаты find в другую команду через -print0 | xargs -0 или -exec.", why: "Имена с пробелами и переводами строк ломают простой xargs; -print0/-0 и -exec ... {} + корректно обрабатывают разделители." },
+      { t: true, text: "Могу искать текст в файлах с помощью grep, включая рекурсию -r, номера строк -n и расширенные регулярные выражения -E.", why: "grep ищет по содержимому; -r обходит каталоги, -n добавляет номера строк, -E включает ERE, -i игнорирует регистр." },
+      { t: true, text: "Могу объяснить, почему grep -r pattern . может быть медленным и как ограничить поиск нужными файлами.", why: "Он обходит всё дерево, включая большие и бинарные файлы; помогают --include, --exclude-dir, конкретные пути и -I." },
+      { t: true, text: "Могу изменить права с помощью chmod в символьной и восьмеричной записи и объяснить результат.", why: "chmod u+x добавляет x владельцу; chmod 640 задаёт rw-r-----; обе формы меняют одни и те же биты." },
+      { t: true, text: "Могу изменить владельца и группу файла через chown и объяснить, почему для этого обычно нужен root.", why: "Смена владельца требует привилегий (или определённых возможностей); обычный пользователь может менять группу только на свои группы." },
+      { t: true, text: "Могу объяснить разницу между su и sudo и показать, как проверить свои права через sudo -l.", why: "su переключает пользователя (нужен пароль целевого пользователя, если не root), sudo запускает команду по политике sudoers; sudo -l показывает разрешения." },
+      { t: true, text: "Могу объяснить разницу между su user и su - user по окружению и рабочему каталогу.", why: "С дефисом (login shell) загружается окружение целевого пользователя и его домашний каталог; без дефиса окружение во многом сохраняется." },
+      { t: true, text: "Могу вывести текущую дату и время в UTC в формате ISO 8601 с помощью date.", why: "date -u '+%Y-%m-%dT%H:%M:%SZ' или TZ=UTC date '+%FT%TZ' выводит время в UTC, удобное для логов." },
+      { t: true, text: "Могу показать, как посмотреть версию ОС и ядра через /etc/os-release и uname -a.", why: "/etc/os-release содержит PRETTY_NAME и ID дистрибутива; uname -a показывает ядро, архитектуру и hostname." },
+      { t: true, text: "Могу с помощью команды uptime или /proc/loadavg оценить загрузку системы и объяснить значения load average.", why: "load average — среднее число процессов в очереди на CPU/ввод-вывод за 1, 5 и 15 минут; важно сравнивать с числом ядер." },
+      { t: true, text: "Могу объяснить, почему в скриптах нужно заключать в кавычки переменные с путями и аргументами.", why: "Без кавычек пробелы и спецсимволы вызывают разбиение слов и глоббинг, что ломает пути с пробелами." },
+      { t: true, text: "Могу объяснить, почему для перенаправления в файл, требующий root-прав, используют sudo tee, а не sudo echo > file.", why: "Перенаправление > выполняет текущий shell до sudo, поэтому права проверяются для обычного пользователя; tee запускается под sudo и пишет уже с привилегиями." },
+      { t: true, text: "Могу объяснить, что делает команда command -v name и почему она полезна в скриптах для проверки наличия команды.", why: "Она возвращает путь/имя, если команда найдена, и ненулевой код, если нет, поэтому подходит для if command -v ... >/dev/null." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что оператор cmd > file 2>&1 направляет stderr только в терминал, а stdout в file.", why: "Неверно: 2>&1 копирует текущую цель stdout (уже file), поэтому оба потока идут в file." },
+      { t: false, text: "Могу объяснить, что export X=1 делает переменную доступной только текущему shell и не передаётся потомкам.", why: "Неверно: export как раз помечает переменную для передачи дочерним процессам через окружение." },
+      { t: false, text: "Могу объяснить, что оператор >> перезаписывает файл, а > дописывает строки в конец.", why: "Наоборот: > перезаписывает (усекает), >> добавляет в конец." },
+      { t: false, text: "Могу объяснить, что cat file | wc -l создаёт меньше процессов, чем wc -l < file.", why: "Неверно: с pipe создаются два процесса (cat и wc), а wc -l < file обходится без cat." },
+      { t: false, text: "Могу объяснить, что шаблон *.log раскрывает команда ls, а не shell.", why: "Неверно: глоббинг выполняет shell до запуска команды; ls получает уже готовый список имён." },
+      { t: false, text: "Могу объяснить, что find ищет по содержимому файлов, а grep — по метаданным (имени и размеру).", why: "Наоборот: find ищет по метаданным ФС (имя, тип, время, размер), grep — по содержимому." },
+      { t: false, text: "Могу объяснить, что 2>/dev/null подавляет и stdout, и stderr команды.", why: "Неверно: 2>/dev/null подавляет только stderr; stdout остаётся. Нужно >/dev/null 2>&1 для обоих." },
+      { t: false, text: "Могу объяснить, что su - user сохраняет окружение и текущий каталог вызывающего пользователя.", why: "Неверно: su - запускает login shell целевого пользователя с его окружением и домашним каталогом." },
+      { t: false, text: "Могу объяснить, что date без параметров всегда выводит время в UTC независимо от настроек.", why: "Неверно: без TZ/date -u выводится локальное время согласно часовому поясу системы." },
+      { t: false, text: "Могу объяснить, что sudo echo text > /etc/file запишет файл от root, потому что sudo стоит в начале команды.", why: "Неверно: перенаправление выполняет shell от обычного пользователя; запись в /etc/file завершится Permission denied. Нужен sudo tee." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 03-processes.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "03-processes",
+    num: "03",
+    title: "Процессы",
+    subtitle: "PID, fork/exec, задания, сигналы, /proc, окружение, ресурсы",
+    theory: "../03-processes/theory/theory.md",
+    practice: "../03-processes/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, чем программа (файл на диске) отличается от процесса (запущенного экземпляра с PID и памятью).", why: "Одна программа может быть запущена несколько раз как разные процессы; процесс имеет PID, адресное пространство, дескрипторы, окружение и права." },
+      { t: true, text: "Могу объяснить, что делают fork, exec и wait при создании и завершении дочернего процесса.", why: "fork создаёт копию процесса, exec заменяет образ кодом новой программы, wait позволяет родителю получить статус завершения потомка." },
+      { t: true, text: "Могу по ps -ef или ps aux объяснить основные столбцы (PID, PPID, STAT, CMD, TIME) и найти нужный процесс.", why: "PID/PPID — идентификаторы процесса и родителя, STAT — состояние, CMD — команда, TIME — процессорное время; ps показывает снимок процессов." },
+      { t: true, text: "Могу показать дерево процессов с помощью pstree или ps --forest и объяснить, кто чей потомок.", why: "Дерево строится по PPID; pstree визуализирует вложенность, ps --forest рисует её символами." },
+      { t: true, text: "Могу объяснить, что такое зомби и почему kill -9 по зомби не удаляет его.", why: "Зомби уже завершился, но его запись ещё не забрана родителем; SIGKILL мёртвому процессу не действует, нужен wait родителя (или завершение родителя)." },
+      { t: true, text: "Могу объяснить, кто такой сирота и что с ним происходит в Linux.", why: "Если родитель завершился раньше, потомка усыновляет PID 1 (или subreaper) и забирает его статус." },
+      { t: true, text: "Могу объяснить роль PID 1 в системе и в контейнере и почему в контейнере он обычно не systemd.", why: "PID 1 должен забирать осиротевших потомков и обрабатывать сигналы; в контейнере это entrypoint или команда, а systemd отсутствует." },
+      { t: true, text: "Могу объяснить, что делает Ctrl+C, Ctrl+Z, Ctrl+D и какие сигналы/действия им соответствуют.", why: "Ctrl+C посылает SIGINT переднему процессу, Ctrl+Z — SIGTSTP (остановка), Ctrl+D — EOF на терминале, а не сигнал." },
+      { t: true, text: "Могу запустить процесс в фоне через &, показать задания через jobs и вернуть его в передний план через fg.", why: "& запускает задание в фоне, jobs перечисляет задания, fg/bg перемещают между передним/фоновым режимом, %n ссылается на задание." },
+      { t: true, text: "Могу использовать $! и wait, чтобы запустить несколько фоновых процессов и дождаться их завершения.", why: "$! — PID последнего фонового задания; wait PID/без аргументов ждёт завершения и возвращает код." },
+      { t: true, text: "Могу объяснить разницу между nohup, setsid и простым & при закрытии терминала.", why: "nohup игнорирует SIGHUP и перенаправляет вывод, setsid создаёт новую сессию; & сам по себе может не спасти от SIGHUP при закрытии терминала." },
+      { t: true, text: "Могу объяснить, какие файлы в /proc/<pid> показывают статус, командную строку, cwd, exe и открытые дескрипторы.", why: "status — состояние и память, cmdline — argv, cwd — текущий каталог, exe — исполняемый файл, fd/ — дескрипторы." },
+      { t: true, text: "Могу прочитать /proc/<pid>/status и объяснить поля State, PPid, Uid, VmRSS, Threads.", why: "State — состояние (R/S/Z...), PPid — родитель, Uid — 4 идентификатора, VmRSS — резидентная память, Threads — число потоков." },
+      { t: true, text: "Могу объяснить, что выведет kill -l и почему в командах лучше использовать имена сигналов, а не номера.", why: "kill -l печатает таблицу сигналов; номера немного зависят от архитектуры, а имена переносимы." },
+      { t: true, text: "Могу объяснить разницу между SIGTERM и SIGKILL и показать, почему SIGTERM предпочтительнее.", why: "SIGTERM можно перехватить и корректно завершиться (trap, закрытие файлов), SIGKILL нельзя — возможна потеря данных." },
+      { t: true, text: "Могу объяснить, что означают коды возврата 128+N и почему код 143 означает SIGTERM.", why: "Если процесс убит сигналом N, shell часто возвращает 128+N; SIGTERM = 15, поэтому 143; SIGKILL = 9, поэтому 137." },
+      { t: true, text: "Могу отправить сигнал конкретному PID через kill и проверить, что процесс завершился или обработал сигнал.", why: "kill -TERM PID посылает сигнал; затем проверяют ps/kill -0 и код или лог/trap." },
+      { t: true, text: "Могу объяснить, как работают trap и обработчик сигнала в shell, и написать trap на cleanup при EXIT.", why: "trap 'команда' SIG/ERR/EXIT регистрирует обработчик; в cleanup сохраняют $? и убирают временные файлы." },
+      { t: true, text: "Могу объяснить, почему один процесс не может без прав сигнализировать или читать /proc другого пользователя.", why: "Ядро проверяет права/UID; root и владелец могут больше, а /proc/<pid>/environ и fd чужих процессов защищены." },
+      { t: true, text: "Могу объяснить, чем переменные shell отличаются от окружения и как export/source влияют на дочерние процессы.", why: "export передаёт копию переменной в окружение потомков; source выполняет код в текущем shell; потомок не меняет окружение родителя." },
+      { t: true, text: "Могу показать на примере, почему LOCAL=1; bash -c 'echo $LOCAL' ничего не выводит, а после export LOCAL выводит 1.", why: "Без export переменная не попала в envp нового bash; с export она унаследована." },
+      { t: true, text: "Могу объяснить, что задаёт umask, и вычислить права нового файла/каталога по маске.", why: "umask снимает биты с базовых прав: 666 & ~mask для файла и 777 & ~mask для каталога (например, umask 022 → 644/755)." },
+      { t: true, text: "Могу посмотреть и изменить мягкие и жёсткие лимиты ресурсов через ulimit и /proc/<pid>/limits.", why: "ulimit -n/-u и др. меняют мягкий лимит в пределахжёсткого; /proc/<pid>/limits показывает текущие значения." },
+      { t: true, text: "Могу объяснить, что такое nice и renice и как приоритет влияет на планирование CPU.", why: "nice задаёт приоритет от -20 (высший) до 19 (низший); renice меняет его у процесса; обычный пользователь может только понижать приоритет (увеличивать nice)." },
+      { t: true, text: "Могу объяснить, что показывает load average в uptime и /proc/loadavg и почему нужно учитывать число ядер.", why: "Load average — среднее число процессов в очереди на CPU/IO; значение около числа ядер означает полную загрузку." },
+      { t: true, text: "Могу найти зависший процесс и аккуратно завершить его: сначала SIGTERM, затем при необходимости SIGKILL.", why: "Сначала дают шанс корректно завершиться (SIGTERM), проверяют ps, и только если процесс не реагирует — SIGKILL." },
+      { t: true, text: "Могу объяснить, почему pkill -f sleep может затронуть чужие процессы и как сделать это безопаснее.", why: "-f ищет по всей командной строке и может совпасть с чужими процессами; безопаснее pkill -x или точный PID через pgrep/ps." },
+      { t: true, text: "Могу объяснить разницу между заданиями оболочки (jobs) и службами/демонами.", why: "Задание — процесс, привязанный к сессии/терминалу shell; служба — долгоживущий процесс с управлением жизненным циклом, логами и супервизором." },
+      { t: true, text: "Могу объяснить, что происходит с процессом после выхода из родительского shell и как проверить его PPID.", why: "Фоновые процессы могут получить SIGHUP или быть усыновлены PID 1; их PPID и состояние показывают ps -o pid,ppid,stat,cmd." },
+      { t: true, text: "Могу объяснить, зачем процессу нужна таблица файловых дескрипторов и что означает запись в /proc/<pid>/fd.", why: "fd — номер в таблице открытых файлов; /proc/<pid>/fd содержит симлинки 0,1,2... на файлы, pipe, сокеты, устройства." },
+      { t: true, text: "Могу объяснить, почему демоны часто запускают с закрытым stdin и перенаправленными stdout/stderr.", why: "Чтобы не держать терминал и не получать SIGHUP/ошибки записи при его закрытии; вывод уходит в лог или /dev/null." },
+      { t: true, text: "Могу объяснить, как проверить, является ли процесс зомби, через ps и /proc/<pid>/stat.", why: "В ps состояние Z (<defunct>), в /proc/<pid>/stat третий символ состояния — Z; такой процесс уже мёртв и ждёт wait." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что kill -9 корректно завершает программу и позволяет ей сохранить данные и выполнить cleanup.", why: "Неверно: SIGKILL не перехватывается и не даёт процессу выполнить обработчики; cleanup и сброс буферов не происходят." },
+      { t: false, text: "Могу объяснить, что $! содержит PID текущего shell, а $$ — PID последнего фонового процесса.", why: "Наоборот: $$ — PID текущего shell, $! — PID последнего процесса, запущенного в фоне." },
+      { t: false, text: "Могу объяснить, что Ctrl+Z посылает SIGKILL и безвозвратно завершает программу.", why: "Неверно: Ctrl+Z посылает SIGTSTP и приостанавливает передний процесс; его можно продолжить через bg/fg." },
+      { t: false, text: "Могу объяснить, что зомби можно удалить командой kill -9 PID.", why: "Неверно: зомби уже завершён; сигнал на него не действует. Запись исчезнет, когда родитель заберёт статус через wait." },
+      { t: false, text: "Могу объяснить, что SIGTERM всегда немедленно убивает процесс и его нельзя перехватить.", why: "Неверно: SIGTERM можно обработать или игнорировать; именно SIGKILL нельзя перехватить." },
+      { t: false, text: "Могу объяснить, что код возврата 137 означает SIGTERM, а 143 — SIGKILL.", why: "Неверно: 137 = 128+9 (SIGKILL), 143 = 128+15 (SIGTERM)." },
+      { t: false, text: "Могу объяснить, что export создаёт переменную только в текущем shell и не влияет на потомков.", why: "Неверно: export как раз передаёт переменную потомкам; без export она локальна." },
+      { t: false, text: "Могу объяснить, что umask 022 даёт новым обычным файлам права 777.", why: "Неверно: новый файл создаётся с 666 & ~022 = 644 (rw-r--r--); каталог — с 777 & ~022 = 755." },
+      { t: false, text: "Могу объяснить, что значения в /proc/<pid> — это обычные файлы на диске, которые обновляет пользователь.", why: "Неверно: /proc — виртуальная ФС, содержимое генерирует ядро по текущему состоянию процессов." },
+      { t: false, text: "Могу объяснить, что nice -20 доступен обычному пользователю для повышения приоритета любого процесса.", why: "Неверно: отрицательные значения nice (повышение приоритета) требуют root/CAP_SYS_NICE; обычный пользователь может лишь увеличивать nice." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 04-users.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "04-users",
+    num: "04",
+    title: "Пользователи и права",
+    subtitle: "UID/GID, passwd/shadow, useradd/usermod, chmod/ACL/SUID, sudo, capabilities",
+    theory: "../04-users/theory/theory.md",
+    practice: "../04-users/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, что ядро работает с числовыми UID/GID, а имена пользователей и групп берутся из /etc/passwd, /etc/group и NSS.", why: "Права и владение хранятся как числа; имена — удобное представление, которое система получает через NSS (files, SSSD и т.д.)." },
+      { t: true, text: "Могу показать с помощью id и getent, кто я, какие у меня UID, GID и группы.", why: "id выводит uid/gid/groups текущего или указанного пользователя; getent passwd/group проверяет запись через NSS." },
+      { t: true, text: "Могу объяснить, чем отличаются обычные пользователи, системные пользователи и root.", why: "Обычные (UID ≥ 1000) — люди; системные (низкие UID) — службы без входа; root (UID 0) имеет привилегии." },
+      { t: true, text: "Могу объяснить, чем основная группа пользователя отличается от дополнительных.", why: "Основная группа (GID в /etc/passwd) назначается новым файлам по умолчанию; дополнительные дают доступ к ресурсам групп; в /etc/group пользователь перечислен в доп. группах." },
+      { t: true, text: "Могу прочитать строку /etc/passwd и объяснить поля и почему там стоит x вместо пароля.", why: "Поля: имя:x:UID:GID:GECOS:домашний каталог:shell; x переносит хеш пароля в /etc/shadow." },
+      { t: true, text: "Могу объяснить, почему /etc/passwd читаем всем, а /etc/shadow доступен только root, и что хранится в shadow.", why: "passwd нужен программам для сопоставления UID и имён; дополнительные поля (GECOS, каталог, shell) публичны. В shadow — хеши паролей, поле срока действия и т.д., поэтому он защищён." },
+      { t: true, text: "Могу создать пользователя с помощью useradd и задать ему пароль, домашний каталог и shell.", why: "useradd -m -s /bin/bash login, затем passwd login; /etc/default/useradd и /etc/skel задают значения по умолчанию." },
+      { t: true, text: "Могу изменить пользователя через usermod и удалить через userdel с сохранением или удалением домашнего каталога.", why: "usermod -aG добавляет в дополнительную группу, -s/-d/-l меняют shell/каталог/логин; userdel -r удаляет домашний каталог." },
+      { t: true, text: "Могу объяснить, почему usermod -G devs alice опасно, если у alice уже есть другие дополнительные группы.", why: "-G заменяет список дополнительных групп целиком; нужно -aG, чтобы добавить новую группу, сохранив остальные." },
+      { t: true, text: "Могу объяснить, что пользователь не увидит новую группу в уже открытой сессии, и как проверить членство.", why: "Членство фиксируется при входе/запуске процесса; уже открытый shell не получает новую группу до повторного входа; проверяют id, newgrp." },
+      { t: true, text: "Могу создать группу через groupadd и изменить её через groupmod/groupdel.", why: "groupadd создаёт запись в /etc/group, groupmod меняет имя/GID, groupdel удаляет группу (если не основная для пользователя)." },
+      { t: true, text: "Могу объяснить, что означают права r, w, x на каталоге, и почему удаление файла зависит от прав на каталог.", why: "r — список, w — создание/удаление, x — проход; удаление меняет содержимое каталога, поэтому нужно w и x на каталог." },
+      { t: true, text: "Могу перевести права из буквенной записи в восьмеричную и обратно, включая специальные биты.", why: "r=4, w=2, x=1; SUID/SGID/sticky задают 4/2/1 в старшем разряде (например, 4755, 2770, 1777)." },
+      { t: true, text: "Могу изменить владельца и группу файла с помощью chown и chgrp и объяснить ограничения для обычного пользователя.", why: "Смена владельца требует root; обычный пользователь может сменить группу только на одну из своих групп и только если он владелец." },
+      { t: true, text: "Могу объяснить, как umask влияет на права создаваемых файлов и каталогов.", why: "umask снимает биты: файл 666 & ~mask, каталог 777 & ~mask; например, 027 даёт 640/750." },
+      { t: true, text: "Могу посмотреть и изменить ACL файла через getfacl и setfacl.", why: "setfacl -m u:user:rw file добавляет запись для пользователя; getfacl показывает обычные права и ACL." },
+      { t: true, text: "Могу объяснить, что означают SUID, SGID и sticky-бит, и привести пример применения каждого.", why: "SUID — запуск с euid владельца (passwd), SGID — с egid группы или наследование группы в каталоге, sticky — удалять в общем каталоге может только владелец файла/каталога." },
+      { t: true, text: "Могу объяснить, что означает запись -rwsr-xr-x и какой UID будет эффективным при запуске.", why: "s в позиции x владельца — SUID; эффективный UID процесса становится UID владельца файла (часто root)." },
+      { t: true, text: "Могу найти все SUID-файлы в системе и объяснить, почему это важно для аудита.", why: "find / -perm -4000 -type f 2>/dev/null находит файлы, запуск которых даёт привилегии владельца; лишние SUID опасны." },
+      { t: true, text: "Могу объяснить, почему SUID-root может быть опасен и чем опасность отличается от обычных прав.", why: "Любой пользователь, запустивший файл, получает euid root; уязвимость в такой программе — повышение привилегий." },
+      { t: true, text: "Могу объяснить, что такое Linux capabilities и почему они дробят права root.", why: "Capabilities — набор отдельных привилегий (net_bind_service, net_raw, chown...); процесс получает только нужные, а не все права root." },
+      { t: true, text: "Могу прочитать CapEff/CapPrm/CapBnd в /proc/<pid>/status или capsh --print и объяснить, что они означают.", why: "Это наборы эффективных, разрешённых и граничных capabilities процесса в hex; capsh расшифровывает их в имена." },
+      { t: true, text: "Могу посмотреть и назначить файловые capabilities через getcap и setcap, например cap_net_raw для копии ping.", why: "setcap cap_net_raw+ep file даёт бинарнику нужную capability без SUID; getcap показывает назначенные." },
+      { t: true, text: "Могу объяснить, чем cap_net_bind_service на веб-сервере лучше SUID-root.", why: "Порт < 1024 открывается без euid root; процесс получает только привязку к порту, а не полные права root." },
+      { t: true, text: "Могу объяснить, почему sudo — это политика, а не просто «запуск от root», и как проверить правила через sudo -l.", why: "sudoers определяет, кому какие команды и от какого пользователя разрешены; sudo -l показывает правила для текущего пользователя." },
+      { t: true, text: "Могу объяснить, почему пароль спрашивается у sudo для себя, а у su — для целевого пользователя (кроме root).", why: "sudo аутентифицирует вызывающего пользователя по его паролю; su переключается на пользователя и спрашивает пароль целевого." },
+      { t: true, text: "Могу объяснить, что означают опции монтирования nosuid, noexec и nodev и когда их полезно применять.", why: "nosuid игнорирует SUID/SGID, noexec запрещает запуск файлов, nodev запрещает устройства; полезно для разделов с данными и /tmp." },
+      { t: true, text: "Могу показать, почему в контейнере SUID-root может не сработать или неожиданно сработать, и как это проверить.", why: "Всё зависит от space capabilities, no_new_privs, пользователя контейнера и монтирования; проверяют через id, /proc/self/status и монтирование." },
+      { t: true, text: "Могу объяснить, что такое PAM и зачем он нужен при входе и проверке паролей.", why: "PAM подключает модули аутентификации, смены пароля, блокировок и сессий для login, ssh, su, sudo; конфигурация в /etc/pam.d." },
+      { t: true, text: "Могу проверить статус пароля и сроки действия через passwd -S, chage -l и понять вывод.", why: "Passwd -S показывает статус (P/L/NP), дату последней смены и срок; chage -l — подробные даты/сроки." },
+      { t: true, text: "Могу объяснить, почему пользователи и пароли нельзя проверять только по /etc/passwd и какие ещё источники имён использует система.", why: "NSS может обращаться к файлам, SSSD, LDAP, winbind; getent показывает реальный результат через NSS." },
+      { t: true, text: "Могу объяснить, зачем нужны группы и почему права группы не равны правам владельца.", why: "Группы объединяют пользователей для общего доступа; ядро проверяет владельца, затем основной/доп. группы, затем остальных." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что пароли хранятся в /etc/passwd в открытом виде, поэтому этот файл закрыт от обычных пользователей.", why: "Неверно: /etc/passwd читаем всем и содержит x/звёздочку вместо пароля; хеши хранятся в /etc/shadow, закрытом от обычных пользователей." },
+      { t: false, text: "Могу объяснить, что команда usermod -G devs alice добавит alice в группу devs, сохранив её существующие дополнительные группы.", why: "Неверно: -G заменяет список доп. групп; для добавления нужен usermod -aG devs alice." },
+      { t: false, text: "Могу объяснить, что chmod 777 на файл безопасен, потому что владелец всегда может запретить запись.", why: "Неверно: 777 даёт запись, чтение и выполнение всем; владелец не может «отменить» это отдельно, не меняя права." },
+      { t: false, text: "Могу объяснить, что SUID-бит меняет владельца файла на root навсегда и влияет на все файлы в каталоге.", why: "Неверно: SUID меняет эффективный UID процесса при запуске файла; владелец файла не меняется, и бит действует только на конкретный файл." },
+      { t: false, text: "Могу объяснить, что SGID на каталоге заставляет новые файлы принадлежать root.", why: "Неверно: SGID на каталоге наследует группу каталога для новых файлов/подкаталогов, а владелец остаётся создателем." },
+      { t: false, text: "Могу объяснить, что sticky-бит запрещает читать файлы в /tmp другим пользователям.", why: "Неверно: sticky не меняет чтение; он разрешает удалять/переименовывать файлы в общем каталоге только их владельцу, владельцу каталога или root." },
+      { t: false, text: "Могу объяснить, что обычный пользователь может назначить SUID-root своему файлу, потому что он им владеет.", why: "Неверно: владелец обычного файла может поставить SUID на себя, но не сменить владельца на root (без CAP_CHOWN/root). SUID-root на своём файле не получить." },
+      { t: false, text: "Могу объяснить, что Linux capabilities дают процессу все права root, просто записанные по-другому.", why: "Неверно: capabilities делят привилегии на отдельные права; передаются только выбранные, остальные остаются недоступными." },
+      { t: false, text: "Могу объяснить, что setfacl -m u:alice:rw file заменяет владельца файла на alice.", why: "Неверно: ACL добавляет запись для alice, не меняя владельца; для смены владельца нужен chown." },
+      { t: false, text: "Могу объяснить, что новая группа, добавленная через usermod -aG, сразу действует в уже открытом терминале без повторного входа.", why: "Неверно: процесс хранит группы на момент запуска/входа; нужно повторить вход, запустить newgrp или новый процесс с обновлённым членством." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 05-network.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "05-network",
+    num: "05",
+    title: "Сеть и TLS",
+    subtitle: "OSI/TCP-IP, IP/маски/маршруты, порты, DNS, HTTP, TLS и сертификаты",
+    theory: "../05-network/theory/theory.md",
+    practice: "../05-network/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить разницу между коммутатором (L2), маршрутизатором (L3) и хабом и на каком уровне работает каждый.", why: "Хаб повторяет сигнал на все порты, коммутатор пересылает по MAC-адресам, маршрутизатор — по IP-адресам между сетями." },
+      { t: true, text: "Могу объяснить, что такое MAC-адрес и чем он отличается от IP-адреса.", why: "MAC — адрес сетевого интерфейса на канальном уровне (обычно 48 бит), IP — логический адрес на сетевом уровне, назначаемый сетями." },
+      { t: true, text: "Могу объяснить, зачем нужны VLAN и как они разделяют сеть на канальном уровне.", why: "VLAN логически делят коммутатор на изолированные сегменты (теги 802.1Q), хотя физическая инфраструктура общая." },
+      { t: true, text: "Могу по записи 192.168.1.10/24 определить адрес сети, маску, broadcast и диапазон узлов.", why: "/24 = 255.255.255.0, сеть 192.168.1.0, broadcast 192.168.1.255, узлы .1–.254." },
+      { t: true, text: "Могу объяснить, что такое шлюз по умолчанию, и показать маршрут с помощью ip route.", why: "Шлюз по умолчанию — маршрутизатор для адресов вне известных сетей; ip route показывает default via <адрес>." },
+      { t: true, text: "Могу объяснить, почему хост из 192.168.1.0/24 доставляет пакет на 192.168.1.50 напрямую, а на 10.0.0.5 — через шлюз.", why: "192.168.1.50 в той же подсети (ARP + прямой кадр), 10.0.0.5 — в другой, поэтому пакет идёт через default gateway." },
+      { t: true, text: "Могу объяснить, чем частные адреса (10/8, 172.16/12, 192.168/16) отличаются от публичных и зачем нужен NAT.", why: "Частные не маршрутизируются в интернете; NAT подменяет их на публичный адрес при выходе наружу." },
+      { t: true, text: "Могу перечислить специальные адреса: 127.0.0.1 (loopback), 0.0.0.0 (все интерфейсы/неизвестный), broadcast и link-local.", why: "127.0.0.1 — локальный хост, 0.0.0.0 при привязке — все интерфейсы, broadcast — вся подсеть, 169.254/16 — link-local." },
+      { t: true, text: "Могу объяснить, чем IPv6 отличается от IPv4 по размеру адреса, записи и отсутствию broadcast.", why: "IPv6 — 128 бит в hex через :, использует multicast вместо broadcast и имеет встроенную автоконфигурацию (SLAAC)." },
+      { t: true, text: "Могу объяснить, чем TCP отличается от UDP по надёжности, установлению соединения и порядку доставки.", why: "TCP — поток с handshake, подтверждениями, порядком и повторами; UDP — датаграммы без гарантий и соединения." },
+      { t: true, text: "Могу объяснить, что такое порт и сокет, и найти слушающие порты с помощью ss -ltnp.", why: "Порт — число для демультиплексирования, сокет — IP+порт+протокол; ss -ltnp показывает TCP-слушателей и процессы." },
+      { t: true, text: "Могу объяснить, чем отличается привязка сервера к 127.0.0.1 от 0.0.0.0 и почему первый не виден снаружи.", why: "127.0.0.1 — только loopback; 0.0.0.0 — все интерфейсы, поэтому сервис на loopback недоступен с другого хоста/по внешнему IP." },
+      { t: true, text: "Могу проверить TCP-порт с помощью nc -zv и объяснить, почему этот способ не подходит для UDP.", why: "nc -zv устанавливает TCP-соединение; у UDP нет handshake, поэтому проверка TCP-подключением ничего не скажет о UDP-сервисе." },
+      { t: true, text: "Могу объяснить, как работает разрешение имени DNS, и проверить его через getent hosts, host или dig.", why: "Резолвер читает /etc/nsswitch.conf, /etc/resolv.conf, опрашивает DNS-сервер; getent проверяет через NSS, dig/host — напрямую DNS." },
+      { t: true, text: "Могу объяснить разницу между записями A, AAAA, CNAME и MX.", why: "A — IPv4, AAAA — IPv6, CNAME — псевдоним другого имени, MX — почтовый сервер домена с приоритетом." },
+      { t: true, text: "Могу объяснить, почему ping localhost может работать, а dig localhost не показывать 127.0.0.1.", why: "ping резолвит через NSS (/etc/hosts), а dig обращается напрямую к DNS-серверу, где записи localhost может не быть." },
+      { t: true, text: "Могу объяснить, что такое TTL DNS-записи и почему изменения DNS видны не сразу.", why: "TTL — время кэширования ответа резолверами/клиентами; старый ответ живёт в кэше до истечения TTL." },
+      { t: true, text: "Могу объяснить, что дают DNSSEC, DoT и DoH и от чего они защищают, а от чего нет.", why: "DNSSEC подписывает записи (целостность), DoT/DoH шифруют канал к резолверу (конфиденциальность); они не устраняют фишинг и ошибки конфигурации." },
+      { t: true, text: "Могу объяснить разницу между HTTP и HTTPS и показать заголовки ответа с помощью curl -I.", why: "HTTPS — HTTP поверх TLS (шифрование и аутентификация сервера); curl -I выводит статус-строку и заголовки." },
+      { t: true, text: "Могу объяснить основные коды HTTP (200, 301/302, 404, 500) и методы GET/POST.", why: "200 — успех, 3xx — перенаправление, 404 — не найдено, 5xx — ошибка сервера; GET запрашивает, POST отправляет данные." },
+      { t: true, text: "Могу отправить GET/POST-запрос через curl, сохранить вывод и разобрать JSON с помощью jq.", why: "curl -s URL и curl -s -X POST -d '...' URL; jq фильтрует/форматирует JSON (например, jq '.items[].name')." },
+      { t: true, text: "Могу объяснить, чем симметричное шифрование отличается от асимметричного и почему TLS использует оба.", why: "Симметричное быстрое для данных, асимметричное решает обмен ключами и подписи; TLS согласует сессионный симметричный ключ через асимметричный обмен (ECDHE) и подписывает сертификат." },
+      { t: true, text: "Могу объяснить, что такое хеш-сумма и чем sha256sum отличается от md5sum по назначению.", why: "Хеш — фиксированный отпечаток данных для проверки целостности; SHA-256 криптостойкий, MD5 давно небезопасен для защиты, но ещё встречается для контрольных сумм." },
+      { t: true, text: "Могу объяснить, из чего состоит сертификат X.509 (subject, issuer, SAN, срок действия, публичный ключ) и проверить его через openssl x509 -text -noout.", why: "Сертификат связывает имя/ключ с субъектом и подписан CA; openssl показывает все поля, включая SAN и validity." },
+      { t: true, text: "Могу объяснить, как клиент проверяет сертификат сервера по цепочке до доверенного CA, сроку и SAN.", why: "Клиент строит цепочку к корневому CA из хранилища доверия, проверяет подпись, срок и совпадение имени (SAN) с адресом." },
+      { t: true, text: "Могу создать самоподписанный сертификат через openssl req и поднять локальный HTTPS-сервер с ним.", why: "openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days ... -subj ... -addext subjectAltName=...; сервер использует cert/key." },
+      { t: true, text: "Могу объяснить, почему curl -k отключает проверку сертификата и почему это опасно вне тестов.", why: "-k/--insecure игнорирует ошибки цепочки/имени/срока, что открывает путь MITM; вместо этого добавляют CA через --cacert." },
+      { t: true, text: "Могу объяснить, чем mTLS отличается от обычного HTTPS и какие сертификаты нужны серверу и клиенту.", why: "При mTLS сервер тоже проверяет клиентский сертификат: клиенту нужны cert+key, серверу — CA для проверки клиентов и свой cert+key." },
+      { t: true, text: "Могу объяснить, что такое SAN и почему сертификат с CN=localhost без SAN может не пройти проверку.", why: "Современные клиенты сверяют имя с Subject Alternative Name; без SAN=DNS:localhost проверка имени завершится ошибкой." },
+      { t: true, text: "Могу объяснить, что SSH и SFTP — не TLS, хотя и используют шифрование и ключи.", why: "SSH — собственный протокол с собственными host keys и обменом ключами; SFTP работает поверх SSH, а не поверх TLS." },
+      { t: true, text: "Могу объяснить, как отличить проблему DNS от проблемы сети/порта/приложения, и описать порядок проверки.", why: "Сначала резолвинг (getent/dig), затем доступность (ping/ip route), затем порт (ss/nc), затем приложение (curl -v, логи)." },
+      { t: true, text: "Могу объяснить, что такое тайм-ауты, повторы и идемпотентность при работе с сетью и почему сеть нельзя считать надёжной.", why: "Сеть теряет пакеты и соединения; клиент должен задавать тайм-ауты, повторять безопасно (идемпотентные операции) и обрабатывать ошибки." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что сервер, слушающий 127.0.0.1:8080, доступен с другого хоста по IP этого сервера.", why: "Неверно: 127.0.0.1 — loopback; для доступа извне нужна привязка к 0.0.0.0 или конкретному внешнему IP." },
+      { t: false, text: "Могу объяснить, что команда nc -zv 127.0.0.1 19002 успешно проверяет UDP-сервис на этом порту.", why: "Неверно: -z проверяет TCP-соединение; для UDP нужны другие средства (nc -u с ожиданием ответа, ss -lunp и т.п.)." },
+      { t: false, text: "Могу объяснить, что маска /26 содержит 64 адреса узлов.", why: "Неверно: /26 — 64 адреса всего, из них 62 адреса узлов (минус адрес сети и broadcast)." },
+      { t: false, text: "Могу объяснить, что UDP гарантирует доставку и порядок пакетов, а TCP — нет.", why: "Наоборот: TCP обеспечивает надёжность и порядок, UDP — нет." },
+      { t: false, text: "Могу объяснить, что DNS-запись CNAME задаёт IPv4-адрес хоста.", why: "Неверно: CNAME — псевдоним для другого имени; IPv4-адрес задаёт запись A (IPv6 — AAAA)." },
+      { t: false, text: "Могу объяснить, что curl -k проверяет сертификат строже, чем обычный curl, и поэтому безопасен в продакшене.", why: "Неверно: -k отключает проверку сертификата; это небезопасно вне тестов." },
+      { t: false, text: "Могу объяснить, что симметричное шифрование использует пару открытого и закрытого ключей.", why: "Неверно: симметричное использует один общий секретный ключ; пара открытого/закрытого — асимметричное шифрование." },
+      { t: false, text: "Могу объяснить, что хеш-сумма обратима и по SHA-256 можно восстановить исходный файл.", why: "Неверно: криптографический хеш необратим; он предназначен для проверки целостности, а не для восстановления данных." },
+      { t: false, text: "Могу объяснить, что HTTPS проверяет только IP-адрес сервера и не проверяет имя из сертификата.", why: "Неверно: клиент проверяет цепочку, срок и соответствие имени (SAN) адресу, по которому обращается." },
+      { t: false, text: "Могу объяснить, что SFTP — это HTTPS с другим портом, поэтому для него используются те же сертификаты X.509.", why: "Неверно: SFTP работает поверх SSH и использует ключи SSH, а не сертификаты X.509/TLS." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 06-services.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "06-services",
+    num: "06",
+    title: "Сервисы, логи и мониторинг",
+    subtitle: "Загрузка, systemd/systemctl/journalctl, свой сервис, порты, логи, метрики",
+    theory: "../06-services/theory/theory.md",
+    practice: "../06-services/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить цепочку загрузки Linux: firmware → загрузчик → ядро → PID 1 → сервисы.", why: "После инициализации оборудования загрузчик передаёт управление ядру, ядро монтирует корень и запускает PID 1 (systemd/init), который стартует сервисы." },
+      { t: true, text: "Могу объяснить, почему в учебном контейнере нет systemd и кто выполняет роль PID 1.", why: "Контейнер запускает entrypoint/команду как PID 1, а не полноценный init; systemd не установлен/не запущен." },
+      { t: true, text: "Могу объяснить, чем сервис отличается от просто фонового процесса.", why: "Сервис — управляемый процесс с конфигурацией, логами, корректной остановкой, защитой от двойного запуска и супервизором." },
+      { t: true, text: "Могу перечислить типы systemd unit-файлов: .service, .socket, .timer, .target и объяснить их назначение.", why: ".service — служба, .socket — сокет-активация, .timer — расписание, .target — группа/цель загрузки." },
+      { t: true, text: "Могу объяснить разницу между systemctl enable, start, restart, reload и stop.", why: "enable включает автозапуск (симлинк), start запускает сейчас, stop останавливает, restart перезапускает, reload перечитывает конфиг без остановки (если поддерживается)." },
+      { t: true, text: "Могу объяснить, что нужно сделать после изменения unit-файла (systemctl daemon-reload).", why: "systemd кэширует описания юнитов; daemon-reload перечитывает их с диска." },
+      { t: true, text: "Могу объяснить разницу между Type=simple, Type=oneshot, Type=forking и Type=notify.", why: "simple — процесс сразу основной, oneshot — одноразовая задача, forking — сервис сам уходит в фон (PIDFile), notify — сообщает о готовности через sd_notify." },
+      { t: true, text: "Могу найти статус и логи службы через systemctl status и journalctl -u name.", why: "status показывает состояние/код/PID, journalctl -u фильтрует журнал по unit; -n/-f/-since сужают вывод." },
+      { t: true, text: "Могу объяснить, чем journald отличается от rsyslog и файлов в /var/log.", why: "journald хранит структурированный бинарный журнал с метаданными; rsyslog пишет текстовые файлы по правилам; journald может пересылать в syslog." },
+      { t: true, text: "Могу объяснить, как посмотреть логи конкретного сервиса за последний час и найти в них ошибки.", why: "journalctl -u svc --since '1 hour ago' | grep -i error; в файлах — tail/grep по /var/log/...." },
+      { t: true, text: "Могу объяснить, как организовать сервис без systemd: запуск, PID-файл, остановка и защита от двойного запуска.", why: "Скрипт start пишет PID в файл, stop читает его и шлёт SIGTERM, статус проверяет /proc/<pid>; для защиты от гонок используют flock." },
+      { t: true, text: "Могу объяснить, почему PID-файл не абсолютно надёжен, и как проверить, что процесс действительно ваш.", why: "PID может быть переиспользован после перезапуска; проверяют /proc/<pid>/cmdline, время старта, владельца или используют lock-файл/flock." },
+      { t: true, text: "Могу объяснить, как работают nohup, setsid и перенаправление вывода для фонового сервиса.", why: "nohup защищает от SIGHUP и перенаправляет вывод, setsid отвязывает от терминала/сессии; важно писать лог явно." },
+      { t: true, text: "Могу объяснить, почему порт < 1024 может быть недоступен обычному пользователю и что определяет ip_unprivileged_port_start.", why: "По умолчанию привилегированные порты требуют CAP_NET_BIND_SERVICE/root; sysctl net.ipv4.ip_unprivileged_port_start задаёт границу (в стенде 1024)." },
+      { t: true, text: "Могу перечислить три безопасных способа запустить сервис на порту 80: reverse proxy, CAP_NET_BIND_SERVICE, изменение ip_unprivileged_port_start.", why: "Nginx/HAProxy на 80 проксирует на высокий порт; setcap cap_net_bind_service+ep бинарнику; sysctl понижает порог (менее безопасно)." },
+      { t: true, text: "Могу объяснить, почему опасно запускать весь веб-сервер от root, и что даёт CAP_NET_BIND_SERVICE.", why: "Root-процесс при уязвимости даёт полный контроль; capability даёт только привязку к низкому порту." },
+      { t: true, text: "Могу объяснить, какие поля нужно писать в лог сервиса и почему нельзя писать секреты.", why: "Время (UTC), уровень, компонент, сообщение, идентификатор запроса; пароли/токены в логах — утечка." },
+      { t: true, text: "Могу объяснить, что такое ротация логов и зачем нужны logrotate/ограничение размера.", why: "Без ротации логи заполнят диск; logrotate сжимает/удаляет старые файлы по расписанию и сигнализирует сервису." },
+      { t: true, text: "Могу проанализировать лог с помощью grep, awk, sort, uniq и подсчитать частоту ошибок или запросов.", why: "grep фильтрует строки, awk извлекает поля, sort | uniq -c считает повторы; удобно для сводок по логам." },
+      { t: true, text: "Могу объяснить, что такое метрики и чем они отличаются от логов.", why: "Метрики — числовые измерения во времени (CPU, память, latency, RPS); логи — дискретные события с текстом." },
+      { t: true, text: "Могу снять базовые метрики процесса из /proc/<pid> (status, stat, fd, limits) и системы из uptime/free.", why: "/proc даёт VmRSS, Threads, FD count, limits; uptime — load average, free — память, df — диск." },
+      { t: true, text: "Могу объяснить, почему в контейнере free -h может показывать память хоста и где смотреть лимит контейнера.", why: "free читает общесистемную статистику ядра; лимит cgroup v2 — /sys/fs/cgroup/memory.max и memory.current." },
+      { t: true, text: "Могу объяснить, что такое cgroup v2 и какие файлы показывают лимиты памяти, CPU и процессов.", why: "memory.max/current, cpu.max, pids.max/current; события — memory.events (oom, oom_kill)." },
+      { t: true, text: "Могу объяснить, какие метрики важны для сервиса: latency, traffic, errors, saturation (RED) и использование ресурсов (USE).", why: "RED — Rate, Errors, Duration для запросов; USE — Utilization, Saturation, Errors для ресурсов." },
+      { t: true, text: "Могу объяснить, что такое health-check и зачем сервису endpoint готовности.", why: "Health-check проверяет, что процесс жив и готов обслуживать; по нему супервизор/балансировщик перезапускает или исключает инстанс." },
+      { t: true, text: "Могу объяснить, чем cron и systemd timer отличаются по логированию и управлению.", why: "Таймеры systemd интегрированы с journald, имеют зависимости и Persistent=; cron пишет в почту/лог и проще, но менее управляем." },
+      { t: true, text: "Могу объяснить, почему сервис должен корректно обрабатывать SIGTERM и завершать работу по тайм-ауту.", why: "При остановке/перезапуске система шлёт SIGTERM; обработчик закрывает соединения/файлы, а затем по тайм-ауту — SIGKILL." },
+      { t: true, text: "Могу объяснить, как проверить, что сервис слушает нужный порт, и найти его PID через ss -ltnp.", why: "ss -ltnp показывает Local Address:Port и users:((\"proc\",pid=...,fd=...)), что связывает порт с процессом." },
+      { t: true, text: "Могу объяснить, почему systemd не запускает сервис повторно бесконечно и что такое Restart= и StartLimitBurst.", why: "Restart= задаёт политику перезапуска, StartLimitBurst/Interval ограничивают частоту, чтобы не зацикливать падения." },
+      { t: true, text: "Могу объяснить, что такое юнит-файл .socket и сокет-активация.", why: "systemd слушает сокет и запускает сервис при первом подключении; удобно для экономии ресурсов и параллельного старта." },
+      { t: true, text: "Могу объяснить, как в контейнере организовать запуск нескольких процессов и почему обычно один процесс на контейнер.", why: "Контейнерная модель предполагает один основной процесс (PID 1); несколько процессов требуют супервизора (s6, supervisord) или разделения на контейнеры." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что systemctl start автоматически включает автозапуск сервиса после перезагрузки.", why: "Неверно: start запускает сейчас; для автозапуска нужен systemctl enable (или enable --now)." },
+      { t: false, text: "Могу объяснить, что journalctl -u nginx показывает логи только за последние 5 минут по умолчанию.", why: "Неверно: по умолчанию journalctl показывает весь доступный журнал (с начала хранения); период задают --since/--until." },
+      { t: false, text: "Могу объяснить, что PID-файл гарантирует, что процесс с этим PID — именно ваш сервис.", why: "Неверно: PID могут переиспользовать; нужно проверять cmdline/время/владельца или использовать flock." },
+      { t: false, text: "Могу объяснить, что порт 80 всегда доступен обычному пользователю в Linux без дополнительных настроек.", why: "Неверно: по умолчанию порты < 1024 привилегированные и требуют root/CAP_NET_BIND_SERVICE; исключение — изменённый ip_unprivileged_port_start." },
+      { t: false, text: "Могу объяснить, что CAP_NET_BIND_SERVICE даёт процессу полные права root, включая чтение /etc/shadow.", why: "Неверно: capability даёт только право привязываться к привилегированным портам, а не все root-права." },
+      { t: false, text: "Могу объяснить, что free -h внутри контейнера всегда показывает лимит памяти контейнера.", why: "Неверно: free читает /proc/meminfo хоста; лимит контейнера смотрят в /sys/fs/cgroup/memory.max." },
+      { t: false, text: "Могу объяснить, что логи можно без ограничений писать в файл на диск, потому что Linux сам их чистит.", why: "Неверно: без ротации/лимита логи растут и заполняют диск; нужны logrotate, ограничение размера или journald-лимиты." },
+      { t: false, text: "Могу объяснить, что после правки unit-файла достаточно systemctl restart, чтобы systemd точно перечитал изменения.", why: "Неверно: нужно systemctl daemon-reload (затем restart), иначе systemd может использовать старую версию юнита." },
+      { t: false, text: "Могу объяснить, что SIGTERM нельзя обработать, поэтому сервис всегда завершается мгновенно.", why: "Неверно: SIGTERM можно перехватить (trap/обработчик сигнала) и выполнить корректное завершение." },
+      { t: false, text: "Могу объяснить, что метрики и логи — это одно и то же, просто в разном формате.", why: "Неверно: метрики — числовые временные ряды для мониторинга/алертов, логи — события с контекстом для разбора инцидентов." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 07-ssh.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "07-ssh",
+    num: "07",
+    title: "SSH и удалённая работа",
+    subtitle: "Host keys, ключи, scp/sftp/rsync, mc, туннели, защита sshd",
+    theory: "../07-ssh/theory/theory.md",
+    practice: "../07-ssh/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, чем host key сервера отличается от ключа пользователя и где хранится публичная часть host key у клиента.", why: "Host key удостоверяет сервер и хранится в known_hosts клиента; ключ пользователя удостоверяет клиента и лежит в authorized_keys на сервере." },
+      { t: true, text: "Могу объяснить, что произойдёт при изменении host key сервера и как обновить запись в known_hosts.", why: "Клиент предупредит о смене ключа (возможна MITM-атака); после проверки удаляют старую запись ssh-keygen -R host или правят known_hosts." },
+      { t: true, text: "Могу объяснить, почему приватный ключ нельзя передавать по сети, а публичный можно.", why: "Приватный ключ доказывает владение и должен быть секретом; публичный предназначен для установки на серверы и не даёт доступа без приватного." },
+      { t: true, text: "Могу объяснить, как сервер проверяет, что клиент владеет приватным ключом, не передавая ключ по сети.", why: "Клиент подписывает случайные данные приватным ключом, сервер проверяет подпись публичным из authorized_keys." },
+      { t: true, text: "Могу создать ключ ed25519 через ssh-keygen и установить публичную часть в ~/.ssh/authorized_keys или через ssh-copy-id.", why: "ssh-keygen -t ed25519 -C comment -f ~/.ssh/id_ed25519; ssh-copy-id -i ~/.ssh/id_ed25519.pub user@host добавляет строку в authorized_keys." },
+      { t: true, text: "Могу объяснить требуемые права: ~/.ssh 700, приватный ключ 600, authorized_keys 600, и что будет при более широких правах.", why: "OpenSSH отказывается использовать ключи/каталоги с доступом группы/остальных (UNPROTECTED PRIVATE KEY FILE / bad permissions)." },
+      { t: true, text: "Могу объяснить, что такое passphrase у ключа и зачем нужен ssh-agent.", why: "Passphrase шифрует приватный ключ на диске; ssh-agent хранит расшифрованные ключи в памяти сессии, чтобы не вводить пароль каждый раз." },
+      { t: true, text: "Могу добавить ключ в ssh-agent, посмотреть список через ssh-add -l и очистить через ssh-add -D.", why: "eval \"$(ssh-agent -s)\" запускает агент, ssh-add key добавляет, -l перечисляет, -D удаляет все." },
+      { t: true, text: "Могу настроить ~/.ssh/config: Host, HostName, User, Port, IdentityFile, ProxyJump.", why: "Псевдоним Host myhost позволяет писать ssh myhost; параметры читаются сверху вниз, первое значение выигрывает." },
+      { t: true, text: "Могу выполнить одиночную удалённую команду через ssh user@host 'command' и понять код возврата.", why: "ssh передаёт команду удалённому shell и возвращает её код (или 255 при ошибке SSH/аутентификации)." },
+      { t: true, text: "Могу объяснить, почему в ssh_config/sshd_config первое встретившееся значение параметра обычно выигрывает.", why: "OpenSSH использует first-match: первое значение параметра побеждает, поэтому порядок строк и Include важны." },
+      { t: true, text: "Могу объяснить разницу между scp и sftp и показать команды копирования файла в обе стороны.", why: "scp — простое копирование через SSH, sftp — интерактивный/пакетный файловый протокол (get/put/ls/cd); порт задаётся -P." },
+      { t: true, text: "Могу объяснить, почему у scp порт задаётся -P, а у ssh -p, и как это использовать в rsync.", why: "Исторически scp использует -P, ssh -p; rsync передаёт порт через -e \"ssh -p 2222\"." },
+      { t: true, text: "Могу объяснить, почему в rsync -a src/ dst/ важен слэш в конце src/ и что делает --delete.", why: "src/ копирует содержимое в dst/, без слэша — создаёт dst/src/; --delete удаляет в приёмнике файлы, которых нет в источнике." },
+      { t: true, text: "Могу объяснить, зачем запускать rsync -avn (--dry-run) перед синхронизацией с --delete.", why: "-n показывает, что было бы передано/удалено, без изменений; помогает избежать случайного удаления." },
+      { t: true, text: "Могу использовать rsync для инкрементальной синхронизации с --exclude и проверить результат.", why: "rsync передаёт только изменения по размеру/времени/чексумме; --exclude исключает шаблоны; -av показывает список." },
+      { t: true, text: "Могу открыть mc и объяснить, как в нём работать с файлами, архивом и подключением по SFTP/SSH.", why: "mc — двухпанельный файловый менеджер; F-клавиши, меню, встроенные редактор/viewer; shell link или sftp://user@host/." },
+      { t: true, text: "Могу объяснить схему локального проброса ssh -N -L 19080:127.0.0.1:18080 user@server.", why: "-L открывает локальный 127.0.0.1:19080, который туннелируется через SSH к 127.0.0.1:18080 на сервере; -N не запускает удалённую команду." },
+      { t: true, text: "Могу объяснить, чем -L, -R и -D отличаются по направлению и назначению.", why: "-L — локальный порт к цели на сервере, -R — порт на сервере к локальной цели, -D — локальный SOCKS-прокси." },
+      { t: true, text: "Могу объяснить, зачем нужен ExitOnForwardFailure=yes при пробросе портов.", why: "Если порт не удалось открыть, SSH завершится ошибкой, а не останется работать без туннеля." },
+      { t: true, text: "Могу объяснить, как проверить действующую конфигурацию sshd через sshd -t и sshd -T.", why: "sshd -t проверяет синтаксис, sshd -T выводит эффективные параметры с учётом Include и Match." },
+      { t: true, text: "Могу перечислить основные меры защиты SSH: PermitRootLogin no, PasswordAuthentication no после настройки ключей, AllowUsers, MaxAuthTries, firewall.", why: "Отключают root-вход и пароли, ограничивают пользователей/попытки, закрывают порт firewall, обновляют пакеты." },
+      { t: true, text: "Могу безопасно перевести сервер на вход только по ключам, не потеряв доступ.", why: "Сначала устанавливают ключ и проверяют вход во второй сессии, затем меняют конфиг, проверяют sshd -t, перезапускают и оставляют открытую сессию как страховку." },
+      { t: true, text: "Могу ограничить конкретный ключ в authorized_keys опциями command=, no-port-forwarding, no-pty, from=.", why: "Опции перед ключом ограничивают, что можно делать с этим ключом: запускать только заданную команду, запрещать PTY и проброс." },
+      { t: true, text: "Могу объяснить, что такое known_hosts и зачем нужен StrictHostKeyChecking.", why: "known_hosts хранит host keys серверов; StrictHostKeyChecking=yes отказывает в подключении к неизвестному/изменённому серверу (accept-new добавляет новый)." },
+      { t: true, text: "Могу объяснить, чем отличается аутентификация по ключу от аутентификации по паролю по безопасности.", why: "Ключ не передаётся по сети (только подпись), его нельзя угадать перебором; пароль можно подобрать/перехватить без защиты." },
+      { t: true, text: "Могу объяснить, что такое ProxyJump и как он помогает подключиться к хосту за бастионом.", why: "ProxyJump host1 подключается через SSH к промежуточному серверу и оттуда к целевому, без ручного туннеля." },
+      { t: true, text: "Могу объяснить, зачем нужен ssh -v/-vvv и как читать строки отладки при ошибке аутентификации.", why: "-v выводит этапы: подключение, список методов, предложенные ключи, отказ; помогает понять, какой ключ/метод не сработал." },
+      { t: true, text: "Могу объяснить, что означают коды возврата ssh 255 и код удалённой команды.", why: "255 — ошибка самого SSH (соединение/аутентификация), иное число — код команды на удалённой стороне." },
+      { t: true, text: "Могу объяснить, почему небезопасно отключать пароль до проверки ключевого входа.", why: "Если ключ не установлен или конфиг ошибочен, можно потерять удалённый доступ и остаться только с консолью." },
+      { t: true, text: "Могу объяснить, что делает ssh -f и чем фоновый SSH-туннель отличается от интерактивной сессии.", why: "-f уводит ssh в фон после аутентификации (обычно с -N); процесс живёт как демон до kill/закрытия." },
+      { t: true, text: "Могу объяснить, как работает scp с -r для каталога и как скопировать файл с удалённого хоста.", why: "scp -r user@host:/remote/dir local/ рекурсивно копирует каталог; направление задаётся тем, где стоит user@host:." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что для входа по ключу приватный ключ нужно скопировать на сервер в ~/.ssh/authorized_keys.", why: "Неверно: на сервер копируют публичный ключ (.pub); приватный остаётся только у клиента и никому не передаётся." },
+      { t: false, text: "Могу объяснить, что для ~/.ssh и приватного ключа подходят права 777 и 644.", why: "Неверно: нужны 700 на ~/.ssh и 600 на приватный ключ (и authorized_keys); широкие права OpenSSH отвергает." },
+      { t: false, text: "Могу объяснить, что строка PasswordAuthentication no в конце sshd_config отменит более раннюю PasswordAuthentication yes.", why: "Неверно: действует первое значение параметра; проверяйте через sshd -T и правьте/удаляйте раннюю строку." },
+      { t: false, text: "Могу объяснить, что в rsync -a src/ dst/ слэш в конце src не имеет значения.", why: "Неверно: src/ копирует содержимое каталога в dst/, а src — создаёт dst/src/." },
+      { t: false, text: "Могу объяснить, что rsync --delete удаляет файлы в источнике, если их нет в приёмнике.", why: "Неверно: --delete удаляет файлы в приёмнике (dst), которых нет в источнике; источник не трогается." },
+      { t: false, text: "Могу объяснить, что ssh -N -L 19080:127.0.0.1:18080 открывает порт 18080 на сервере для внешних подключений.", why: "Неверно: -L открывает локальный порт 19080 на машине клиента; цель 127.0.0.1:18080 доступна со стороны сервера." },
+      { t: false, text: "Могу объяснить, что -R и -L делают одно и то же, только с разными номерами портов.", why: "Неверно: -L пробрасывает локальный порт к цели на сервере, -R — порт на сервере к локальной цели; направления противоположны." },
+      { t: false, text: "Могу объяснить, что sshd -T изменяет конфигурацию sshd и перезапускает сервер.", why: "Неверно: sshd -T только проверяет и выводит эффективную конфигурацию; для применения нужен перезапуск/reload sshd." },
+      { t: false, text: "Могу объяснить, что PermitRootLogin no запрещает вход root по ключу, но разрешает по паролю.", why: "Неверно: PermitRootLogin no запрещает вход root любым способом (пароль, ключ, интерактив)." },
+      { t: false, text: "Могу объяснить, что scp использует порт 2222 по умолчанию, а ssh — 22.", why: "Неверно: оба по умолчанию используют порт 22; другой порт задаётся scp -P и ssh -p." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 08-packages.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "08-packages",
+    num: "08",
+    title: "Системы пакетов и сборка",
+    subtitle: "gcc/make, dpkg/apt, .deb, rpm, snap/flatpak, Docker-образ как tar",
+    theory: "../08-packages/theory/theory.md",
+    practice: "../08-packages/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу перечислить этапы сборки C-программы: препроцессинг, компиляция, ассемблирование, линковка.", why: "gcc -E (препроцессинг), -c (компиляция+ассемблирование в .o), линковка объектных файлов с библиотеками в исполняемый файл." },
+      { t: true, text: "Могу объяснить разницу между статической и разделяемой (динамической) библиотекой и проверить зависимости через ldd.", why: "Статическая встраивается в бинарник; разделяемая подключается во время выполнения (.so); ldd показывает, какие .so нужны." },
+      { t: true, text: "Могу объяснить, что делают gcc -c, gcc -o и опции -Wall -Wextra, и собрать программу вручную.", why: "-c создаёт объектный файл, -o задаёт имя выхода, -Wall/-Wextra включают предупреждения." },
+      { t: true, text: "Могу объяснить назначение Makefile, целей, зависимостей и команд, и почему команды должны начинаться с табуляции.", why: "make сравнивает время изменения цели и зависимостей; команды выполняются, если цель устарела. Табуляция — синтаксическое требование Makefile." },
+      { t: true, text: "Могу объяснить автоматические переменные Makefile $@, $<, $^ и использовать make -n и make clean.", why: "$@ — цель, $< — первая зависимость, $^ — все зависимости; -n показывает команды без выполнения, clean удаляет артефакты." },
+      { t: true, text: "Могу объяснить, чем gcc hello.c -o hello отличается от ручной сборки через .o, и зачем нужны заголовочные файлы.", why: "Одной командой gcc сам запускает этапы; при раздельной сборке .o можно пересобирать отдельно. Заголовки содержат объявления для компилятора." },
+      { t: true, text: "Могу объяснить разницу между Debian-семейством (.deb, dpkg/apt) и Red Hat-семейством (.rpm, rpm/dnf/yum).", why: "Debian/Ubuntu/Astra используют .deb и apt; RHEL/Fedora/Rocky/Alma/openSUSE — .rpm и dnf/yum/zypper." },
+      { t: true, text: "Могу объяснить, что такое репозиторий и какие компоненты он содержит (метаданные, пакеты, подписи).", why: "Репозиторий — HTTP/FTP-хранилище пакетов и индексов (Packages/Release), подписанных GPG; клиент проверяет подпись." },
+      { t: true, text: "Могу объяснить, чем apt-get update отличается от apt-get upgrade и почему update нужен перед install.", why: "update обновляет локальные списки пакетов из репозиториев, upgrade устанавливает новые версии; без update apt не знает актуальных версий." },
+      { t: true, text: "Могу объяснить, почему dpkg -i может не установить зависимости, и как это исправить через apt-get -f install или apt install ./file.deb.", why: "dpkg не скачивает зависимости; он только регистрирует пакет. apt умеет разрешать и доустанавливать зависимости." },
+      { t: true, text: "Могу объяснить, что означают статусы ii, rc, un в выводе dpkg -l.", why: "Первый символ — желаемое/текущее состояние, второй — статус: ii установлен и настроен, rc удалён с остатком конфигов, un не установлен." },
+      { t: true, text: "Могу узнать, какому пакету принадлежит файл (dpkg -S), и список файлов пакета (dpkg -L).", why: "dpkg -S /path ищет владельца файла в базе, dpkg -L pkg перечисляет файлы пакета; учитывайте usr-merge (/bin → /usr/bin)." },
+      { t: true, text: "Могу объяснить, что показывают apt-cache policy и apt-cache depends.", why: "policy — установленная/кандидатная версия и приоритеты источников; depends — прямые зависимости пакета." },
+      { t: true, text: "Могу объяснить формат .deb: ar-архив из debian-binary, control.tar.* и data.tar.*, и посмотреть содержимое без установки.", why: "ar t/ar p показывают члены архива; dpkg-deb -c/-x извлекают содержимое; control.tar содержит DEBIAN/control и скрипты." },
+      { t: true, text: "Могу перечислить обязательные поля DEBIAN/control (Package, Version, Architecture, Maintainer, Description) и объяснить Depends/Recommends/Provides.", why: "Package/Version/Architecture/Maintainer/Description обязательны; Depends — жёсткие зависимости, Recommends — рекомендуемые, Provides — виртуальный пакет." },
+      { t: true, text: "Могу собрать собственный .deb через dpkg-deb --build и установить его через dpkg -i.", why: "Структура pkg/DEBIAN/control и pkg/usr/local/bin/...; dpkg-deb --build pkg name_version_arch.deb; затем sudo dpkg -i." },
+      { t: true, text: "Могу объяснить, зачем нужны maintainer scripts (preinst/postinst/prerm/postrm) и когда они запускаются.", why: "Они выполняют действия при установке/удалении: создание пользователей, прав, запуск/остановка служб; запускаются dpkg на соответствующих этапах." },
+      { t: true, text: "Могу объяснить, что такое apt-get clean и зачем очищать кэш /var/lib/apt/lists в Dockerfile.", why: "clean удаляет скачанные .deb из /var/cache/apt/archives; удаление lists уменьшает размер слоя образа." },
+      { t: true, text: "Могу объяснить, чем snap, flatpak и AppImage отличаются от системных .deb и в каких случаях уместны.", why: "Snap/Flatpak — изолированные пакеты с собственными зависимостями и обновлениями; AppImage — один исполняемый файл. Удобны для приложений, но больше по размеру и хуже интегрируются." },
+      { t: true, text: "Могу объяснить, что находится внутри tar-архива docker save: manifest.json, repositories, конфиг и слои.", why: "Классический формат: manifest.json (Config, Layers), repositories, <id>.json и каталоги слоёв layer.tar; в новых версиях возможен OCI layout." },
+      { t: true, text: "Могу объяснить, зачем в Dockerfile объединяют apt-get update && apt-get install && rm -rf /var/lib/apt/lists/* в одном RUN.", why: "Кэш слоёв: каждый RUN — слой; раздельные RUN могут закэшировать устаревший update, а очистка в том же слое уменьшает образ." },
+      { t: true, text: "Могу объяснить, зачем проверять подписи/контрольные суммы пакетов и почему curl | bash опасен.", why: "Подпись/сумма подтверждает целостность и источник; curl | bash запускает непроверенный код сразу с правами пользователя (или root)." },
+      { t: true, text: "Могу объяснить разницу между архитектурами пакетов (amd64, arm64, all) и полем Architecture.", why: "Architecture указывает целевую платформу; all — архитектурно-независимый (скрипты, документация), amd64/arm64 — бинарники под платформу." },
+      { t: true, text: "Могу объяснить, что такое pinning/приоритеты репозиториев и зачем они нужны.", why: "APT pinning задаёт приоритеты источников/версий (например, чтобы ставить пакеты из backports/конкретного репозитория), управляя выбором кандидата." },
+      { t: true, text: "Могу показать, как проверить установленную версию пакета и его зависимости через dpkg -s / apt show.", why: "dpkg -s pkg показывает статус и метаданные из локальной базы; apt show pkg — описание, зависимости, источник." },
+      { t: true, text: "Могу объяснить, почему в Debian /bin — симлинк на /usr/bin (usr-merge) и как это влияет на dpkg -S.", why: "Файлы физически лежат в /usr/bin, а зарегистрированы в базе как /bin/...; dpkg -S /usr/bin/ls может не найти, а dpkg -S /bin/ls находит." },
+      { t: true, text: "Могу объяснить, что делают rpm -qa, rpm -qf и rpm -ql в Red Hat-системах (аналоги dpkg).", why: "rpm -qa перечисляет установленные пакеты, -qf находит владельца файла, -ql — файлы пакета; аналог dpkg -l/-S/-L." },
+      { t: true, text: "Могу объяснить, что такое build-essential и зачем нужны заголовки -dev пакетов при сборке.", why: "build-essential тянет gcc/g++/make/libc-dev; -dev пакеты содержат заголовки и .so-симлинки для линковки." },
+      { t: true, text: "Могу объяснить, почему установка из исходников в /usr/local не управляется пакетным менеджером и какие риски это создаёт.", why: "dpkg/apt не знают о файлах из make install; обновление/удаление и зависимости нужно отслеживать вручную, возможны конфликты." },
+      { t: true, text: "Могу объяснить, зачем в Makefile цель install и переменная DESTDIR (или PREFIX).", why: "install копирует собранные файлы в системные каталоги; DESTDIR позволяет направить установку в staging-каталог (например, для упаковки в .deb)." },
+      { t: true, text: "Могу объяснить, что такое динамический линковщик /lib64/ld-linux-x86-64.so.2 и как он ищет библиотеки.", why: "Он загружает .so при старте, используя кэш ldconfig, /etc/ld.so.conf, LD_LIBRARY_PATH и стандартные каталоги." },
+      { t: true, text: "Могу объяснить, что делает команда file применительно к бинарнику и .deb.", why: "file определяет формат по сигнатуре: ELF-бинарник, Debian binary package (ar archive), скрипт и т.д." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что apt-get update обновляет установленные пакеты до новых версий.", why: "Неверно: update обновляет только списки пакетов из репозиториев; пакеты обновляет upgrade/dist-upgrade." },
+      { t: false, text: "Могу объяснить, что dpkg -i автоматически скачает и установит недостающие зависимости.", why: "Неверно: dpkg не работает с репозиториями; зависимости доустанавливают apt (apt install ./file.deb или apt-get -f install)." },
+      { t: false, text: "Могу объяснить, что в Makefile команды должны начинаться с пробелов, а табуляция не важна.", why: "Неверно: команды рецепта должны начинаться с табуляции; пробелы вызывают ошибку missing separator." },
+      { t: false, text: "Могу объяснить, что ldd безопасно запускать на любом недоверенном бинарнике, потому что он только читает файл.", why: "Неверно: ldd может запускать загрузчик/код бинарника; для недоверенных файлов безопаснее readelf -d или objdump." },
+      { t: false, text: "Могу объяснить, что .deb — это просто tar-архив с файлами и метаданными.", why: "Неверно: .deb — ar-архив, содержащий debian-binary, control.tar.* и data.tar.*; data.tar уже tar, но сам .deb не tar." },
+      { t: false, text: "Могу объяснить, что snap и flatpak используют системные библиотеки и пакетный менеджер дистрибутива так же, как .deb.", why: "Неверно: они поставляют приложение с собственными зависимостями/runtime и изолируют его, а не используют обычную систему зависимостей apt." },
+      { t: false, text: "Могу объяснить, что dpkg -l показывает только файлы установленного пакета.", why: "Неверно: dpkg -l перечисляет пакеты и их статусы/версии; файлы показывает dpkg -L." },
+      { t: false, text: "Могу объяснить, что поле Depends в control означает рекомендацию, которую можно игнорировать.", why: "Неверно: Depends — обязательные зависимости; рекомендации задаёт Recommends (и они мягче)." },
+      { t: false, text: "Могу объяснить, что при сборке Docker-образа apt-get update можно вынести в отдельный RUN перед install без последствий.", why: "Неверно: слой update может закэшироваться и устареть; принято объединять update+install+очистку в один RUN." },
+      { t: false, text: "Могу объяснить, что статическая библиотека .a подключается во время выполнения программы, как .so.", why: "Неверно: .a встраивается на этапе линковки; во время выполнения подключаются разделяемые .so." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 09-docker.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "09-docker",
+    num: "09",
+    title: "Docker и контейнеризация",
+    subtitle: "Namespaces/cgroups, образы/слои, Dockerfile, save/load, registry, безопасность",
+    theory: "../09-docker/theory/theory.md",
+    practice: "../09-docker/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, чем контейнер отличается от виртуальной машины и что контейнеры используют общее с хостом.", why: "Контейнер — процессы хоста в namespaces/cgroups, использующие общее ядро; VM запускает отдельную ОС под гипервизором." },
+      { t: true, text: "Могу перечислить основные namespaces (pid, net, mnt, uts, ipc, user, cgroup) и что каждый изолирует.", why: "PID — дерево процессов, net — сеть/порты, mnt — монтирования, uts — hostname, ipc — SysV IPC, user — UID/GID mapping, cgroup — видимость cgroup." },
+      { t: true, text: "Могу объяснить, что ограничивают cgroups v2 и какие файлы показывают лимиты памяти, CPU и pids.", why: "memory.max/current, cpu.max, pids.max/current описывают лимиты и потребление; cgroups не изолируют, а ограничивают ресурсы." },
+      { t: true, text: "Могу объяснить, чем образ отличается от контейнера и что происходит с записываемым верхним слоем при docker rm.", why: "Образ — неизменяемые слои; контейнер добавляет записываемый слой (copy-on-write). При rm верхний слой удаляется, если не сохранён через commit/volume." },
+      { t: true, text: "Могу посмотреть локальные образы, контейнеры и использование диска через docker images, docker ps -a, docker system df.", why: "images — образы, ps -a — все контейнеры (включая stopped), system df — размер по категориям." },
+      { t: true, text: "Могу объяснить, что делают ключи docker run: -it, -d, --rm, --name, -p, -v, -e, --entrypoint.", why: "-it интерактивный TTY, -d в фоне, --rm удалить после выхода, --name имя, -p публикация порта, -v том/монтирование, -e переменная, --entrypoint переопределяет entrypoint." },
+      { t: true, text: "Могу объяснить формат -p 127.0.0.1:2222:22 и почему публикация только на loopback безопаснее.", why: "Порт 2222 на 127.0.0.1 хоста перенаправляется на 22 контейнера; привязка к loopback не открывает порт внешним интерфейсам." },
+      { t: true, text: "Могу объяснить разницу между bind mount (-v /host:/ctr) и named volume (-v name:/data).", why: "Bind mount привязывает путь хоста, зависит от ФС/прав хоста; volume управляется Docker и хранится в его каталоге, удобен для данных." },
+      { t: true, text: "Могу объяснить разницу между ENTRYPOINT и CMD и как аргументы docker run влияют на CMD.", why: "ENTRYPOINT — исполняемый файл/скрипт, CMD — аргументы по умолчанию; аргументы в docker run заменяют CMD, но не ENTRYPOINT (если не --entrypoint)." },
+      { t: true, text: "Могу перечислить основные инструкции Dockerfile: FROM, RUN, COPY/ADD, ENV, ARG, WORKDIR, USER, EXPOSE, ENTRYPOINT/CMD, HEALTHCHECK.", why: "FROM задаёт базу, RUN выполняет в сборке, COPY копирует файлы, ENV/ARG — переменные, WORKDIR — каталог, USER — пользователь, EXPOSE документирует порт, HEALTHCHECK — проверка." },
+      { t: true, text: "Могу объяснить, как работает кэш слоёв и почему порядок инструкций в Dockerfile важен.", why: "Каждая инструкция создаёт слой; при изменении инструкции перестраиваются она и все последующие. Часто меняющиеся файлы (код) ставят после зависимостей, чтобы кэш сохранялся." },
+      { t: true, text: "Могу объяснить multi-stage build и зачем он нужен.", why: "Можно собрать в образе с компилятором и скопировать только артефакты в небольшой runtime-образ (FROM ... AS build, COPY --from=build), уменьшая размер и поверхность атаки." },
+      { t: true, text: "Могу посмотреть логи контейнера через docker logs и узнать код выхода/ошибку через docker inspect.", why: "docker logs показывает stdout/stderr; inspect .State.Status/.ExitCode/.Error/.OOMKilled помогает расследовать падение." },
+      { t: true, text: "Могу объяснить, почему --rm мешает отладке упавшего контейнера, и как поступать вместо этого.", why: "--rm удаляет контейнер сразу после выхода вместе с логами/состоянием; при отладке запускают без --rm, а затем смотрят logs/inspect и удаляют вручную." },
+      { t: true, text: "Могу объяснить, как передать образ между машинами через docker save/load и что находится в tar-архиве.", why: "docker save -o file.img image сохраняет tar с manifest/repositories/config/слоями; docker load -i file.img регистрирует образ." },
+      { t: true, text: "Могу объяснить роль registry и как опубликовать/скачать образ (docker tag, push, pull).", why: "Registry — HTTP-хранилище образов; tag задаёт адрес/имя:тег, push отправляет, pull скачивает; 127.0.0.1:5050 работает по HTTP как небезопасный localhost-реестр." },
+      { t: true, text: "Могу объяснить, почему Dockerfile лучше docker commit для воспроизводимости.", why: "Dockerfile — версионируемое описание сборки, воспроизводимое; commit сохраняет случайный слой текущего контейнера без истории и объяснения изменений." },
+      { t: true, text: "Могу объяснить, что делают --read-only, --tmpfs /tmp, --cap-drop=ALL, --security-opt no-new-privileges и --user.", why: "Корневая ФС только для чтения, /tmp в tmpfs, удаление capabilities, запрет повышения прав через SUID, запуск от непривилегированного пользователя." },
+      { t: true, text: "Могу объяснить, почему --privileged опасен для безопасности хоста.", why: "Он даёт контейнеру почти все права root, устройства и capabilities, ослабляет изоляцию; компрометация контейнера может затронуть хост." },
+      { t: true, text: "Могу запустить контейнер с лимитами памяти/CPU/pids и проверить их в /sys/fs/cgroup внутри контейнера.", why: "--memory=128m → memory.max=134217728; --cpus=0.5 → cpu.max=50000 100000; --pids-limit=64 → pids.max=64." },
+      { t: true, text: "Могу объяснить, что показывают CapEff/CapBnd в /proc/self/status и Seccomp в контейнере.", why: "CapEff — эффективные capabilities (в контейнере часто ограничены), CapBnd — граничные; Seccomp показывает режим фильтра syscall (2 — filter)." },
+      { t: true, text: "Могу объяснить, чем Docker CLI и демон отличаются и почему внутри учебного контейнера нет команды docker.", why: "CLI общается с демоном через сокет /var/run/docker.sock; если сокет/клиент не проброшены внутрь контейнера, docker недоступен." },
+      { t: true, text: "Могу объяснить, что такое Docker Compose и когда его достаточно вместо оркестратора.", why: "Compose описывает несколько контейнеров/сетей/томов на одном хосте; для кластера с автомасштабированием/самовосстановлением нужен оркестратор (Kubernetes)." },
+      { t: true, text: "Могу объяснить разницу между EXPOSE в Dockerfile и -p при запуске.", why: "EXPOSE — документация порта (метаданные), не публикует его на хосте; -p публикует порт на интерфейсе хоста." },
+      { t: true, text: "Могу объяснить, что такое .dockerignore и зачем он нужен.", why: "Он исключает файлы из контекста сборки (например, .git, node_modules), ускоряет сборку и не даёт попасть секретам/мусору в образ." },
+      { t: true, text: "Могу объяснить, почему в Dockerfile не стоит хранить секреты в ENV/ARG/слоях.", why: "Переменные и слои сохраняются в образе и видны через docker history/inspect; секреты передают во время запуска (secrets, volume, env), а не записывают в слой." },
+      { t: true, text: "Могу объяснить, что делает docker history и почему не стоит скачивать образы только по тегу latest.", why: "history показывает слои и инструкции; latest — плавающий тег, может измениться; для воспроизводимости фиксируют тег/версию или digest." },
+      { t: true, text: "Могу объяснить, как работает публикация портов и почему контейнер с -p 127.0.0.1:8080:80 не виден из внешней сети.", why: "Docker публикует порт только на указанном адресе хоста (127.0.0.1); внешние интерфейсы не слушают этот порт." },
+      { t: true, text: "Могу объяснить, что такое HEALTHCHECK и чем статус unhealthy отличается от running.", why: "HEALTHCHECK выполняет команду внутри контейнера и меняет health-статус; процесс может быть running, но health = unhealthy, если проверка не проходит." },
+      { t: true, text: "Могу объяснить, что такое digest образа и почему image@sha256:... удобно использовать в продакшене.", why: "Digest — хеш манифеста образа; он неизменяем в отличие от тега, что фиксирует точное содержимое." },
+      { t: true, text: "Могу объяснить, как посмотреть изменения файловой системы контейнера относительно образа (docker diff) и сколько слоёв у образа.", why: "docker diff показывает A/C/D изменения в верхнем слое; docker history/docker image inspect показывают слои." },
+      { t: true, text: "Могу объяснить, что будет с данными в контейнере после docker rm, если они не вынесены в volume.", why: "Верхний слой удаляется вместе с контейнером; данные пропадут. Для сохранения используют named volume или bind mount." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что контейнер — это полноценная виртуальная машина со своим ядром Linux.", why: "Неверно: контейнер использует ядро хоста и изолирован namespaces/cgroups; своё ядро есть у VM." },
+      { t: false, text: "Могу объяснить, что cgroups изолируют процессы, а namespaces ограничивают память и CPU.", why: "Наоборот: namespaces изолируют пространства имён (PID, сеть, ФС, hostname), cgroups ограничивают ресурсы." },
+      { t: false, text: "Могу объяснить, что docker run --rm сохраняет контейнер после выхода, чтобы можно было посмотреть его логи и inspect.", why: "Неверно: --rm удаляет контейнер сразу после остановки, вместе с логами/состоянием." },
+      { t: false, text: "Могу объяснить, что EXPOSE 80 в Dockerfile автоматически публикует порт 80 на хосте.", why: "Неверно: EXPOSE только документирует порт; для публикации нужен -p/--publish." },
+      { t: false, text: "Могу объяснить, что ENTRYPOINT можно заменить аргументами, переданными в docker run image arg.", why: "Неверно: аргументы заменяют CMD, а ENTRYPOINT остаётся; для замены нужен --entrypoint." },
+      { t: false, text: "Могу объяснить, что образ Docker — это один большой tar-файл, внутри которого нет слоёв и метаданных.", why: "Неверно: образ состоит из слоёв и метаданных (manifest/config); docker save упаковывает их в tar, но внутри есть структура слоёв." },
+      { t: false, text: "Могу объяснить, что --privileged делает контейнер безопаснее, потому что даёт ему больше прав.", why: "Неверно: --privileged ослабляет изоляцию и повышает риск для хоста; безопаснее минимум capabilities и запрет no-new-privileges." },
+      { t: false, text: "Могу объяснить, что переменные ENV и ARG в Dockerfile не сохраняются в истории/метаданных образа, поэтому там можно безопасно хранить пароли.", why: "Неверно: значения ENV/ARG видны в inspect/history и слоях; секреты нельзя записывать в образ." },
+      { t: false, text: "Могу объяснить, что тег latest всегда указывает на самую новую стабильную версию и гарантирует неизменность образа.", why: "Неверно: latest — обычный плавающий тег; он может указывать на что угодно и меняться. Для воспроизводимости используют конкретный тег/digest." },
+      { t: false, text: "Могу объяснить, что при docker rm данные в named volume тоже удаляются автоматически.", why: "Неверно: named volume переживает удаление контейнера, пока его не удалить отдельно (docker volume rm/prune)." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 10-posix.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "10-posix",
+    num: "10",
+    title: "Введение в POSIX",
+    subtitle: "Потоки, дескрипторы, /proc, strace, IPC, сигналы, локали, FHS",
+    theory: "../10-posix/theory/theory.md",
+    practice: "../10-posix/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, что стандартизирует POSIX и чем Linux расширяет POSIX.", why: "POSIX задаёт переносимый интерфейс процессов, файлов, сигналов, IPC, локалей; Linux добавляет namespaces, cgroups, epoll, /proc и др." },
+      { t: true, text: "Могу объяснить, что stdin, stdout и stderr — это файловые дескрипторы 0, 1 и 2.", why: "При запуске процесса ядро/оболочка связывает fd 0 с вводом, 1 с выводом, 2 с ошибками." },
+      { t: true, text: "Могу объяснить, почему cmd > all 2>&1 и cmd 2>&1 > all дают разный результат.", why: "Порядок перенаправлений важен: 2>&1 копирует текущую цель fd1 на момент выполнения оператора." },
+      { t: true, text: "Могу объяснить, что такое буферизация stdout и почему вывод в файл может появиться позже, чем в терминал.", why: "В терминал stdout частоline-buffered, в файл — block-buffered; при аварии/без flush буфер теряется. Помогает fflush/setvbuf или unbuffered." },
+      { t: true, text: "Могу объяснить коды возврата: 0 — успех, 1..125 — ошибка программы, 126/127 — ошибки запуска, 128+N — сигнал.", why: "Код возврата — способ программы сообщить результат; shell использует 126 (не исполняется), 127 (не найдено), 128+N для сигналов." },
+      { t: true, text: "Могу объяснить, что такое файловый дескриптор и как посмотреть открытые дескрипторы через /proc/<pid>/fd.", why: "fd — индекс в таблице открытых файлов процесса; /proc/<pid>/fd содержит симлинки на файлы, pipe, сокеты, устройства." },
+      { t: true, text: "Могу объяснить, почему утечка дескрипторов приводит к ошибке EMFILE/«too many open files» и как её обнаружить.", why: "Каждый вызов open/socket без close занимает fd; при достижении лимита новые вызовы возвращают EMFILE; растёт число записей в /proc/<pid>/fd." },
+      { t: true, text: "Могу посмотреть и изменить лимиты дескрипторов через ulimit -n и /proc/<pid>/limits.", why: "ulimit -Sn/-Hn показывает мягкие/жёсткие лимиты; /proc/<pid>/limits — текущие для процесса." },
+      { t: true, text: "Могу различить тип цели дескриптора по /proc/<pid>/fd: файл, pipe, socket, /dev/null, pts.", why: "Симлинк указывает на путь файла/устройства, pipe:[inode], socket:[inode], /dev/pts/N; lsof расшифровывает тип." },
+      { t: true, text: "Могу использовать lsof для поиска процесса, открывшего файл, и для поиска слушающего порта.", why: "lsof /path находит процессы с открытым файлом; lsof -i :PORT / -iTCP -sTCP:LISTEN — сетевые сокеты." },
+      { t: true, text: "Могу объяснить, что показывает strace и как запустить его с фильтром системных вызовов.", why: "strace перехватывает syscalls: strace -e trace=openat,read,write prog; -f следит за потомками, -p присоединяется к PID." },
+      { t: true, text: "Могу объяснить, почему в контейнере strace может требовать --cap-add=SYS_PTRACE.", why: "ptrace ограничивается capability SYS_PTRACE и seccomp/AppArmor; без неё strace получит Operation not permitted." },
+      { t: true, text: "Могу объяснить, как работают pipe, pipefail и почему код конвейера по умолчанию — код последней команды.", why: "pipe соединяет stdout→stdin; set -o pipefail делает статус конвейера ненулевым при ошибке любой команды." },
+      { t: true, text: "Могу объяснить, что делают here-doc <<EOF, <<'EOF', here-string <<< и process substitution <(cmd).", why: "<<EOF раскрывает переменные/команды, <<'EOF' — буквально, <<< передаёт строку, <(cmd) подставляет вывод команды как файл." },
+      { t: true, text: "Могу объяснить, как ядро запускает скрипт с shebang и что будет, если запустить sh script.sh.", why: "Ядро читает #! и запускает интерпретатор с путём к скрипту; при явном sh script.sh shebang игнорируется, скрипт выполняет sh." },
+      { t: true, text: "Могу объяснить, почему CRLF в shebang (#!/bin/bash\\r) ломает запуск скрипта в Linux.", why: "Ядро передаёт интерпретатору строку с \\r, ищет файл /bin/bash\\r и не находит; помогает dos2unix/sed." },
+      { t: true, text: "Могу объяснить, что делают set -e, -u, -o pipefail, -E и почему set -e не всегда завершает скрипт.", why: "-e завершает при ошибке, -u — при неинициализированной переменной, pipefail — ловит ошибки в pipe, -E наследует ERR-trap; set -e не срабатывает в условиях if/while/&&/|| и некоторых контекстах." },
+      { t: true, text: "Могу написать trap cleanup EXIT и объяснить, почему $? нужно сохранять первой строкой.", why: "При выходе срабатывает EXIT-trap; если cleanup выполняет команды, $? меняется. Сохранение code=$? в начале позволяет вернуть исходный код." },
+      { t: true, text: "Могу объяснить, что происходит с открытым файлом после unlink в Linux, и как это отличается от Windows.", why: "В Linux inode остаётся до закрытия последнего fd (видно (deleted)); в Windows удаление открытого файла обычно запрещено." },
+      { t: true, text: "Могу объяснить разницу между рекомендательными блокировками flock/fcntl и обязательными.", why: "flock/fcntl (advisory) работают, только если программы сами берут блокировку; обязательные (mandatory) требуют специальной настройки и почти не используются." },
+      { t: true, text: "Могу объяснить, чем pipe, FIFO и UNIX-сокет отличаются по области применения.", why: "pipe — анонимный канал между связанными процессами; FIFO — именованный канал в ФС; UNIX-сокет — двунаправленный IPC с адресацией по пути, поддерживает SOCK_STREAM/DGRAM." },
+      { t: true, text: "Могу объяснить, что такое разделяемая память и семафоры и когда они нужны.", why: "shm — общий сегмент памяти для быстрого обмена большими данными; семафоры синхронизируют доступ; сложнее, чем pipe, но быстрее для больших объёмов." },
+      { t: true, text: "Могу объяснить, что делают $@, $*, \"$@\", \"$*\", $# и shift при работе с аргументами.", why: "$@/$* — все позиционные параметры, $# — число, shift сдвигает; в кавычках \"$@\" разворачивается в отдельные аргументы, \"$*\" — в одну строку через IFS." },
+      { t: true, text: "Могу объяснить, почему дочерний процесс не может изменить окружение родителя, и чем source отличается от запуска скрипта.", why: "Окружение копируется при fork/exec; изменения в потомке не влияют на родителя. source выполняет код в текущем shell, поэтому изменения сохраняются." },
+      { t: true, text: "Могу прочитать /proc/<pid>/status, cmdline, cwd, exe, environ и объяснить их содержимое.", why: "status — состояние/память/uid/threads, cmdline — argv через \\0, cwd/exe — симлинки, environ — envp через \\0 (доступ ограничен)." },
+      { t: true, text: "Могу объяснить, что показывают /sys/fs/cgroup/memory.max, memory.current, cpu.max, pids.max и memory.events.", why: "Лимиты и текущее потребление cgroup v2; memory.events содержит oom, oom_kill, high, max — счётчики событий." },
+      { t: true, text: "Могу объяснить, почему free -h в контейнере может показывать память хоста и где смотреть реальное потребление контейнера.", why: "free читает /proc/meminfo хоста (если не виртуализирован); cgroup memory.current/max дают лимит и потребление контейнера." },
+      { t: true, text: "Могу объяснить, что такое локаль и как переменные LC_ALL > LC_* > LANG влияют на сортировку, форматы чисел и даты.", why: "Категории локали задают правила языка/форматов; LC_ALL перекрывает всё, LC_* — категорию, LANG — значение по умолчанию." },
+      { t: true, text: "Могу объяснить, почему в скриптах задают LC_ALL=C для машинного парсинга и сортировки.", why: "C-локаль даёт предсказуемый байтовый порядок сортировки и точку как десятичный разделитель, независимо от настроек пользователя." },
+      { t: true, text: "Могу показать, что кириллица в UTF-8 занимает 2 байта на символ, и сравнить вывод wc -c и wc -m.", why: "UTF-8 — переменная длина: ASCII 1 байт, кириллица 2; wc -c считает байты, wc -m — символы (в UTF-8-локали)." },
+      { t: true, text: "Могу объяснить разницу между fflush и буферизацией libc, и почему stderr обычно небуферизован.", why: "fflush сбрасывает буфер потока в ядро; stderr небуферизован (или line-buffered), чтобы ошибки сразу доходили до пользователя/лога." },
+      { t: true, text: "Могу перечислить типичные каталоги FHS: /bin, /etc, /var, /tmp, /usr/local, /opt, /home и их назначение.", why: "/bin|/usr/bin — программы, /etc — конфиги, /var — данные/логи, /tmp — временное, /usr/local — локальные установки, /opt — отдельные пакеты, /home — пользователи." },
+      { t: true, text: "Могу объяснить, чем /opt отличается от /usr/local и где хранить конфиги/данные пользовательских приложений по XDG.", why: "/opt — отдельные прикладные пакеты целиком, /usr/local — локально установленные программы/библиотеки; XDG: ~/.config, ~/.local/share, ~/.cache, ~/.local/bin." },
+      { t: true, text: "Могу объяснить, почему вывод в stdout и stderr разделён, и как сохранить оба потока в один лог.", why: "Разделение позволяет отдельно обрабатывать данные и ошибки; объединяют через > log 2>&1 или &> log (bash)." },
+      { t: true, text: "Могу объяснить, что такое зомби-процесс и как wait освобождает его запись (кратко из POSIX-модели).", why: "Завершившийся потомок остаётся зомби, пока родитель не вызовет wait/waitpid и не прочитает статус." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что stderr — это fd 1, а stdout — fd 2.", why: "Наоборот: stdin=0, stdout=1, stderr=2." },
+      { t: false, text: "Могу объяснить, что запись cmd 2>&1 > file направит и stdout, и stderr в file.", why: "Неверно: 2>&1 копирует старый stdout (терминал), затем stdout перенаправляется в file; stderr остаётся на терминале." },
+      { t: false, text: "Могу объяснить, что код возврата 127 означает, что команда завершилась по сигналу 127.", why: "Неверно: 127 — команда не найдена; 128+N означает завершение по сигналу N." },
+      { t: false, text: "Могу объяснить, что после unlink открытого файла пространство на диске освобождается немедленно, даже если дескриптор ещё открыт.", why: "Неверно: inode жив, пока открыт последний fd; место освобождается после закрытия." },
+      { t: false, text: "Могу объяснить, что set -e гарантирует завершение скрипта при любой ошибке, включая команду в условии if.", why: "Неверно: set -e игнорирует ошибки в условиях if/while, левой части &&/|| и некоторых других контекстах; нужна явная проверка." },
+      { t: false, text: "Могу объяснить, что в EXIT-trap можно не сохранять $?, потому что код возврата не меняется при выполнении команд очистки.", why: "Неверно: команды в trap меняют $?; нужно сохранить code=$? в первой строке и завершить exit \"$code\"." },
+      { t: false, text: "Могу объяснить, что strace работает в любом контейнере без дополнительных прав и настроек.", why: "Неверно: ptrace часто ограничен; в Docker нужен --cap-add=SYS_PTRACE (и разрешения seccomp/AppArmor)." },
+      { t: false, text: "Могу объяснить, что FIFO — это обычный файл, в котором данные хранятся до чтения.", why: "Неверно: FIFO — именованный pipe; данные проходят через буфер ядра и не хранятся постоянно на диске." },
+      { t: false, text: "Могу объяснить, что wc -m в локали C всегда корректно считает символы UTF-8.", why: "Неверно: в C-локали wc -m считает байты/некорректно для UTF-8; для символов нужна UTF-8-локаль (C.UTF-8)." },
+      { t: false, text: "Могу объяснить, что каталог /proc содержит обычные файлы на диске, которые редактируют администраторы.", why: "Неверно: /proc — виртуальная ФС ядра, показывающая состояние системы/процессов; файлы генерируются ядром, писать в большинство из них нельзя/особым образом." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+/* ===== 11-bash-scripts.js ===== */
+// Модуль курса POSIX. Чтобы добавить новый модуль, создайте такой же файл
+// в itdocs/posix/self-check/modules/ и подключите его в index.html и verify.html.
+(function (SC) {
+  "use strict";
+  SC.registerModule({
+    id: "11-bash-scripts",
+    num: "11",
+    title: "Введение в скрипты bash",
+    subtitle: "Shebang, строгий режим, trap, массивы, функции, read, аргументы, source, eval",
+    theory: "../11-bash-scripts/theory/theory.md",
+    practice: "../11-bash-scripts/practice/practice.md",
+    statements: [
+      // ——— Утверждения, которые верны ———
+      { t: true, text: "Могу объяснить, зачем нужен shebang и почему #!/usr/bin/env bash предпочтительнее жёсткого #!/bin/bash в переносимых скриптах.", why: "Ядро передаёт файл интерпретатору из #!; env ищет bash в PATH, поэтому скрипт работает, даже если bash в /usr/local/bin или другом месте." },
+      { t: true, text: "Могу объяснить, почему исполняемому скрипту нужны права x и почему chmod 644 script.sh не позволит запустить ./script.sh.", why: "Для запуска файла как программы нужно право x; без него shell выдаст Permission denied." },
+      { t: true, text: "Могу объяснить, что будет с файлом скрипта с CRLF-переводами строк и как исправить проблему.", why: "\\r в shebang ломает поиск интерпретатора, а в строках/конфигах добавляет лишний символ; помогает dos2unix или sed -i 's/\\r$//'." },
+      { t: true, text: "Могу объяснить, почему \"#!/usr/bin/env bash\" может не найти bash в cron/контейнере с минимальным PATH.", why: "env ищет bash по PATH; если PATH не содержит каталог с bash, запуск завершится No such file or directory. Решение: задать PATH или абсолютный путь." },
+      { t: true, text: "Могу перечислить bash-конструкции, которые не работают в dash (/bin/sh): массивы, [[ ]], (( )), pipefail, local, BASH_SOURCE, source.", why: "dash — минимальная POSIX-оболочка; массивы, [[ ]], process substitution и другие расширения bash отсутствуют." },
+      { t: true, text: "Могу объяснить, что делают set -e, -u, -o pipefail и -E, и написать шапку надёжного скрипта.", why: "-e — выход при ошибке, -u — ошибка на неинициализированной переменной, pipefail — ошибка в любом звене pipe, -E — наследование ERR-trap функциями/подоболочками." },
+      { t: true, text: "Могу объяснить, почему set -e не завершает скрипт в команде if grep ...; и как проверить ошибку явно.", why: "set -e не действует на команды в условиях if/while/until, в левой части &&/|| и после !; поэтому проверяют код возврата явно." },
+      { t: true, text: "Могу написать trap cleanup EXIT с сохранением $? и удалением временного каталога.", why: "cleanup() { local code=$?; ...; exit \"$code\"; } trap cleanup EXIT — сохраняет исходный код и гарантирует уборку при любом выходе." },
+      { t: true, text: "Могу написать ERR-trap, который печатает номер строки, код и команду, и объяснить, почему важен -E.", why: "trap 'printf ... \"$LINENO\" \"$?\" \"$BASH_COMMAND\"' ERR; -E включает наследование ERR-trap в функциях/подоболочках." },
+      { t: true, text: "Могу объяснить, зачем в скрипте сохранять исходный каталог и возвращаться в него в trap, и чем pushd/popd удобнее cd.", why: "pushd/popd реализуют стек каталогов bash; cd меняет единственный текущий каталог. Для надёжного возврата сохраняют start=$(pwd) и cd в cleanup." },
+      { t: true, text: "Могу объяснить разницу между ${var:-x} и ${var-x}, и что делают ${var:=x}, ${var:?msg}, ${var:+alt}.", why: "Двоеточие проверяет и пустое значение: :-/:=/ :?/ :+ срабатывают при незаданной или пустой; без двоеточия — только при незаданной." },
+      { t: true, text: "Могу объяснить, что делают ${#var}, ${var##*/}, ${var%/*}, ${var%.*}, ${var: -1}, ${var/old/new}.", why: "# — длина; ##*/ — basename; %/* — dirname; %%.* — удалить с первого .; %.* — удалить последнее расширение; : -1 — последний символ; /old/new — замена." },
+      { t: true, text: "Могу объяснить, почему \"$var\" и \"${arr[@]}\" нужно брать в кавычки и что происходит без них.", why: "Без кавычек выполняется word splitting по IFS и глоббинг; пробелы и * ломают аргументы и пути. Кавычки сохраняют элементы." },
+      { t: true, text: "Могу объявить индексный массив, добавить/удалить элемент, перебрать элементы через \"${arr[@]}\" и узнать длину ${#arr[@]}.", why: "arr=(a b), arr+=(c), unset 'arr[1]', for x in \"${arr[@]}\"; len=${#arr[@]}. Индексация с 0, arr[-1] — последний в bash 4.3+." },
+      { t: true, text: "Могу объявить ассоциативный массив через declare -A, задать пары и перебрать ключи через \"${!map[@]}\".", why: "declare -A m; m[key]=val; for k in \"${!m[@]}\"; do ... ${m[$k]}; done; порядок ключей неопределён, для стабильности сортируют." },
+      { t: true, text: "Могу объяснить, чем \"${arr[@]}\" отличается от \"${arr[*]}\" и от некавычечного ${arr[@]}.", why: "\"${arr[@]}\" — отдельные аргументы; \"${arr[*]}\" — одна строка через первый символ IFS; без кавычек — разбиение/глоббинг." },
+      { t: true, text: "Могу объяснить разницу между [[ ... ]] и [ ... ] и показать преимущества [[ ]] (&&/||, =~, -v, отсутствие разбиения слов).", why: "[[ ]] — конструкция bash с шаблонами, regex =~, проверкой -v и логическими операторами без экранирования; [ — обычная команда test с POSIX-правилами." },
+      { t: true, text: "Могу объяснить, как работает case, и написать разбор опций с while (($#)); do case \"$1\" in ... esac; done.", why: "case сравнивает строку с шаблонами; в цикле разбирают $1, делают shift, обрабатывают -- и неизвестные ключи с ошибкой/кодом 2." },
+      { t: true, text: "Могу объяснить, почему (( i++ )) при i=0 возвращает код 1 и как это взаимодействует с set -e.", why: "Постфиксный i++ возвращает старое значение 0, арифметическое выражение с 0 имеет статус 1; set -e может завершить скрипт. Используют i=$((i+1)) или (( ++i )) с осторожностью." },
+      { t: true, text: "Могу объяснить, что bash-арифметика целочисленная, и вычислить дробное значение через awk/bc/python3.", why: "(( )) и $(( )) работают только с целыми; результат деления 7/3 = 2. Для дробей используют awk 'BEGIN{print 7/3}' или bc -l." },
+      { t: true, text: "Могу объяснить, зачем в функциях использовать local и как вернуть строку и код ошибки, не смешивая их.", why: "local ограничивает переменную функцией; результат печатают в stdout и ловят $(...) (тогда нельзя писать логи в stdout), диагностика идёт в stderr, код задаёт return." },
+      { t: true, text: "Могу объяснить, почему local x=$(cmd) может скрыть ошибку и как сделать надёжнее через объявление и присваивание отдельно.", why: "local возвращает 0 даже если $(cmd) упала, маскируя код; отдельное объявление и присваивание или проверка кода сохраняют ошибку (в bash local x; x=$(cmd))." },
+      { t: true, text: "Могу объяснить, почему while IFS= read -r line предпочтительнее for line in $(cat file).", why: "for по $(cat) разбивает по пробелам/глобам и теряет пустые строки; while read с IFS= и -r читает построчно, сохраняя пробелы и обратные слэши." },
+      { t: true, text: "Могу объяснить, почему изменения переменных внутри cmd | while read не сохраняются после конвейера.", why: "Каждая часть конвейера выполняется в подоболочке; переменные существуют только внутри неё. Решение: while ... done < file или process substitution." },
+      { t: true, text: "Могу объяснить разницу между <<EOF и <<'EOF' и что делает <<-EOF.", why: "<<EOF раскрывает переменные/команды; <<'EOF' сохраняет текст буквально; <<-EOF удаляет ведущие табуляции (не пробелы)." },
+      { t: true, text: "Могу безопасно записать файл от root с помощью sudo tee и heredoc, объяснив, почему не работает sudo cat <<EOF > /etc/file.", why: "Перенаправление > выполняет текущий shell до sudo; tee запускается через sudo и пишет в файл с привилегиями." },
+      { t: true, text: "Могу объяснить разницу между \"$@\", \"$*\", $@ без кавычек и что делает shift.", why: "\"$@\" — отдельные аргументы, \"$*\" — склеенная строка по IFS, $@ без кавычек разбивается/глобится; shift сдвигает позиционные параметры." },
+      { t: true, text: "Могу написать разбор опций с поддержкой --name VALUE, --, -h и неизвестных ключей с кодом 2.", why: "while (($#)); do case \"$1\" in -n|--name) проверка $# >= 2; shift 2;; --) shift; break;; -*) ошибка;; *) break;; esac; done." },
+      { t: true, text: "Могу объяснить, чем $0 отличается от ${BASH_SOURCE[0]} при source и в функциях.", why: "$0 — имя запущенного скрипта/оболочки; BASH_SOURCE[0] — файл, где определена текущая функция/подключаемый файл; при source $0 остаётся вызывающим." },
+      { t: true, text: "Могу вычислить каталог скрипта через SCRIPT_DIR=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\" и не зависеть от $PWD.", why: "dirname отсекает имя файла, cd+pwd даёт абсолютный путь; подоболочка не меняет текущий каталог. $PWD зависит от места запуска." },
+      { t: true, text: "Могу объяснить, почему source недоверенного файла опасен и чем export отличается от source.", why: "source выполняет код в текущем shell с вашими правами/окружением (может изменить что угодно); export лишь передаёт переменные потомкам." },
+      { t: true, text: "Могу объяснить, почему eval с пользовательским вводом опасен, и заменить его массивом, ${!var}, declare -n или printf -v.", why: "eval повторно разбирает строку как command line, так что ;, $(), перенаправления выполняются; перечисленные средства подставляют значения без повторного разбора." },
+      { t: true, text: "Могу объяснить, что делает set -- a b c и зачем оно используется.", why: "set -- заменяет позиционные параметры текущего shell на a b c; полезно для сброса/задания $@." },
+      { t: true, text: "Могу объяснить, что делают mapfile -t lines < file и чем он удобнее ручного while read.", why: "mapfile -t читает строки файла в массив без завершающих \\n; короче и быстрее для последующей обработки, но требует bash 4+." },
+      { t: true, text: "Могу объяснить, что делают BASH_REMATCH и regex в [[ $str =~ ^([a-z]+)=([0-9]+)$ ]].", why: "=~ проверяет регулярное выражение, совпавшие группы сохраняются в BASH_REMATCH[0..n]; кавычки вокруг regex отключают спецсимволы." },
+      { t: true, text: "Могу использовать mktemp -d и trap для безопасных временных файлов с уникальными именами.", why: "mktemp создаёт уникальный файл/каталог с правами 600/700, избегая гонок и предсказуемых имён; trap удаляет его при выходе." },
+      { t: true, text: "Могу объяснить, зачем в скриптах проверять наличие команд через command -v и задавать значения по умолчанию для переменных.", why: "command -v возвращает код 1, если команды нет; ${VAR:-default} защищает от пустых/незаданных переменных, особенно при set -u." },
+      { t: true, text: "Могу объяснить, что делает printf -v result '%s' \"$value\" и чем это лучше eval.", why: "printf -v записывает отформатированное значение в переменную без повторного разбора кода — безопасная замена eval." },
+      { t: true, text: "Могу проверить синтаксис скрипта через bash -n и объяснить, зачем нужен shellcheck.", why: "bash -n проверяет синтаксис без выполнения; shellcheck статически ищет типичные ошибки: неэкранированные переменные, неверные условия, проблемы с set -e." },
+
+      // ——— Утверждения, которые неверны ———
+      { t: false, text: "Могу объяснить, что для запуска скрипта достаточно прав на чтение (chmod 444), потому что bash всё равно интерпретирует файл.", why: "Неверно: для ./script.sh нужно право x. Права чтения достаточно только при явном вызове bash script.sh." },
+      { t: false, text: "Могу объяснить, что set -e гарантирует завершение скрипта при любой ошибке, в том числе внутри условия if.", why: "Неверно: set -e не срабатывает в условиях if/while/until, в левой части &&/|| и после !; нужны явные проверки." },
+      { t: false, text: "Могу объяснить, что в EXIT-trap можно не сохранять $?, потому что команды очистки не меняют код возврата.", why: "Неверно: каждая команда меняет $?; нужно сохранить code=$? в первой строке cleanup и делать exit \"$code\"." },
+      { t: false, text: "Могу объяснить, что ${var:-x} и ${var-x} всегда ведут себя одинаково, даже когда var пустая.", why: "Неверно: :- подставляет x и при незаданной, и при пустой; - только при незаданной (пустая остаётся пустой)." },
+      { t: false, text: "Могу объяснить, что rm $file безопасно, потому что кавычки нужны только для путей со звёздочкой.", why: "Неверно: без кавычек пробелы разделяют аргументы, * и ? раскрываются shell, пустой аргумент исчезает — это может удалить не те файлы. Нужно rm -- \"$file\"." },
+      { t: false, text: "Могу объяснить, что \"${arr[*]}\" и \"${arr[@]}\" в кавычках разворачиваются одинаково — в отдельные аргументы.", why: "Неверно: \"${arr[@]}\" — отдельные аргументы; \"${arr[*]}\" — один аргумент, склеенный через IFS." },
+      { t: false, text: "Могу объяснить, что (( i++ )) при i=0 всегда возвращает код 0 и безопасно в set -e.", why: "Неверно: постфиксный i++ возвращает 0, и код (( ... )) равен 1; при set -e это может завершить скрипт." },
+      { t: false, text: "Могу объяснить, что bash-арифметика поддерживает дробные числа, например $(( 7 / 2 )) равен 3.5.", why: "Неверно: $(( )) только целочисленна, 7/2 = 3; для дробей нужны awk/bc/python3." },
+      { t: false, text: "Могу объяснить, что переменные, изменённые внутри while read в конвейере file | while read, сохраняются после конвейера.", why: "Неверно: каждая часть конвейера работает в подоболочке; изменения теряются. Используйте перенаправление < file или process substitution." },
+      { t: false, text: "Могу объяснить, что <<'EOF' раскрывает переменные и подстановки команд, а <<EOF — нет.", why: "Наоборот: <<'EOF' подавляет раскрытие, <<EOF раскрывает переменные и $(...)." },
+      { t: false, text: "Могу объяснить, что eval безопасен для пользовательского ввода, если строку заключить в одинарные кавычки при вызове.", why: "Неверно: eval разбирает содержимое переменной повторно; кавычки при вызове не отменяют инъекцию, если данные попали в аргумент eval. Нужны массивы/${!var}/declare -n/printf -v." },
+      { t: false, text: "Могу объяснить, что $0 внутри функции и при source всегда равен пути к подключаемой библиотеке.", why: "Неверно: $0 — имя запущенного скрипта/оболочки и при source остаётся основным; путь к файлу функции/библиотеки даёт BASH_SOURCE[0]." },
+      { t: false, text: "Могу объяснить, что local x=$(cmd) правильно передаёт код ошибки cmd, поэтому это надёжный шаблон с set -e.", why: "Неверно: local возвращает 0 и маскирует код $(cmd). Лучше объявить local x, затем x=$(cmd) или проверять код явно." },
+      { t: false, text: "Могу объяснить, что export и source делают одно и то же, только source ещё и печатает переменные.", why: "Неверно: export помечает переменные для потомков, source выполняет файл в текущем shell (функции/переменные сохраняются). Это разные операции." },
+      { t: false, text: "Могу объяснить, что в bash индексация массивов начинается с 1, как в awk.", why: "Неверно: в bash массивы индексируются с 0; с 1 индексация в zsh/awk (для awk это поля $1.., не массивы)." }
+    ]
+  });
+})(globalThis.SelfCheck);
+
+  </script>
+  <script>
+    SelfCheck.renderPage({
+      mode: "verify",
+      title: "Самопроверка: верные и ложные утверждения",
+      lead: "В каждом модуле утверждения перемешаны: часть из них верна, часть — типичные заблуждения. Для каждого утверждения выберите «Верно» или «Неверно», затем проверьте разбор.",
+      note: "Режим <b>«Проверка утверждений»</b>: выберите «Верно» для верного утверждения и «Неверно» для ложного. Оценка по модулю считается по числу правильных ответов; неотвеченные пункты не засчитываются. В разборе указано, верно ли утверждение и почему."
+    });
+  </script>
+</body>
+</html>
