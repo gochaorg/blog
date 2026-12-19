@@ -34,6 +34,7 @@ COPY --chown=lab:lab 08-packages /lab/08-packages
 COPY --chown=lab:lab 09-docker /lab/09-docker
 COPY --chown=lab:lab 10-posix /lab/10-posix
 COPY --chown=lab:lab 11-bash-scripts /lab/11-bash-scripts
+COPY --chown=lab:lab 12-storage /lab/12-storage
 COPY --chown=lab:lab \
     docker/Dockerfile \
     docker/Dockerfile.practice \

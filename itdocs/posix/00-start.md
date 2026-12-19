@@ -171,10 +171,11 @@ Windows PowerShell:
 | 09. Docker (на хосте) | `./09-docker/practice/practice.sh` | `.\09-docker\practice\practice.ps1` |
 | 10. POSIX | `./10-posix/practice/practice.sh` | `.\10-posix\practice\practice.ps1` |
 | 11. Скрипты bash | `./11-bash-scripts/practice/practice.sh` | `.\11-bash-scripts\practice\practice.ps1` |
+| 12. Системы хранения | `./12-storage/practice/practice.sh` | `.\12-storage\practice\practice.ps1` |
 
 Если PowerShell блокирует скрипт: `powershell -ExecutionPolicy Bypass -File .\09-docker\practice\practice.ps1` (подставьте свой модуль). Если файл скрипта потерял бит исполнения после распаковки/клонирования: `chmod +x <модуль>/practice/practice.sh`.
 
-Скрипт практики 01–08, 10–11 сам при необходимости соберёт `posix-lab` и специальный образ, затем откроет интерактивный bash в контейнере в каталоге `/tmp/posix-practice/NN`. Контейнер получает `--cap-add=SYS_PTRACE`, `--sysctl net.ipv4.ip_unprivileged_port_start=1024` и проброс SSH/FTP-портов на `127.0.0.1:2222`, `127.0.0.1:2121`, `21000-21010`.
+Скрипт практики 01–08, 10–12 сам при необходимости соберёт `posix-lab` и специальный образ, затем откроет интерактивный bash в контейнере в каталоге `/tmp/posix-practice/NN`. Контейнер получает `--cap-add=SYS_PTRACE`, `--sysctl net.ipv4.ip_unprivileged_port_start=1024` и проброс SSH/FTP-портов на `127.0.0.1:2222`, `127.0.0.1:2121`, `21000-21010`.
 
 **Как выйти из контейнера:** введите `exit` или нажмите `Ctrl+D`; контейнер удалится автоматически. Файлы, созданные в `/tmp` внутри контейнера, после выхода не сохраняются — при следующем запуске создаётся новый контейнер, а материалы в `/lab` снова берутся из образа.
 

@@ -1,6 +1,6 @@
 # POSIX: учебные материалы
 
-Курс для практического изучения bash/Linux: переход с Windows, файлы и права, процессы, пользователи, сеть и TLS, сервисы и логи, SSH, пакеты, Docker, POSIX (потоки, дескрипторы, IPC) и bash-скрипты.
+Курс для практического изучения bash/Linux: переход с Windows, файлы и права, процессы, пользователи, сеть и TLS, сервисы и логи, SSH, пакеты, Docker, POSIX (потоки, дескрипторы, IPC), bash-скрипты и системы хранения (диски, файловые системы, LVM, RAID, монтирование, FUSE).
 
 ## С чего начать
 
@@ -11,7 +11,7 @@
 
 ## Самопроверка
 
-- [Самопроверка «Да, я знаю»](self-check/index.html) — утверждения «могу объяснить и воспроизвести» по всем модулям 01–11, оценка по каждому модулю и общий уровень.
+- [Самопроверка «Да, я знаю»](self-check/index.html) — утверждения «могу объяснить и воспроизвести» по всем модулям 01–12, оценка по каждому модулю и общий уровень.
 - [Самопроверка: верные и ложные утверждения](self-check/verify.html) — смешанные утверждения с разбором, оценка по каждому модулю и общий уровень.
 - [Как устроена самопроверка и как добавить новый модуль](self-check/README.md).
 
@@ -32,6 +32,7 @@
 | 09 | Docker | [Теория 09](09-docker/theory/theory.md) | [Практика 09. Docker](09-docker/practice/practice.md) |
 | 10 | Введение в POSIX | [Теория 10](10-posix/theory/theory.md) | [Практика 10. POSIX: дескрипторы, потоки, процессы](10-posix/practice/practice.md) |
 | 11 | Введение в скрипты bash | [Теория 11](11-bash-scripts/theory/theory.md) | [Практика 11. Скрипты bash](11-bash-scripts/practice/practice.md) |
+| 12 | Системы хранения | [Теория 12](12-storage/theory/theory.md) | [Практика 12. Системы хранения](12-storage/practice/practice.md) |
 
 ## Запуск практик
 
@@ -50,8 +51,9 @@
 | 09 | [Docker](09-docker/practice/practice.md) (на хосте) | `posix-lab-practice-09` (материалы) | `./09-docker/practice/practice.sh` | `.\09-docker\practice\practice.ps1` |
 | 10 | [POSIX: дескрипторы, потоки, процессы](10-posix/practice/practice.md) | `posix-lab-practice-10` | `./10-posix/practice/practice.sh` | `.\10-posix\practice\practice.ps1` |
 | 11 | [Скрипты bash](11-bash-scripts/practice/practice.md) | `posix-lab-practice-11` | `./11-bash-scripts/practice/practice.sh` | `.\11-bash-scripts\practice\practice.ps1` |
+| 12 | [Системы хранения](12-storage/practice/practice.md) | `posix-lab-practice-12` | `./12-storage/practice/practice.sh` | `.\12-storage\practice\practice.ps1` |
 
-Контейнеры практик 01–08, 10–11 запускаются с `--cap-add=SYS_PTRACE`, `--sysctl net.ipv4.ip_unprivileged_port_start=1024` и пробросом SSH/FTP-портов только на `127.0.0.1`. **Выход из контейнера:** команда `exit` или `Ctrl+D`; контейнер после выхода удаляется, а файлы в `/tmp` не сохраняются. Практика 09 выполняется на хосте: её скрипт проверяет Docker, собирает `posix-lab` и образ материалов `posix-lab-practice-09`, создаёт `~/posix-docker-practice` и открывает оболочку хоста в этом каталоге; выход — `exit` (`Ctrl+D` в bash).
+Контейнеры практик 01–08, 10–12 запускаются с `--cap-add=SYS_PTRACE`, `--sysctl net.ipv4.ip_unprivileged_port_start=1024` и пробросом SSH/FTP-портов только на `127.0.0.1`. **Выход из контейнера:** команда `exit` или `Ctrl+D`; контейнер после выхода удаляется, а файлы в `/tmp` не сохраняются. Практика 09 выполняется на хосте: её скрипт проверяет Docker, собирает `posix-lab` и образ материалов `posix-lab-practice-09`, создаёт `~/posix-docker-practice` и открывает оболочку хоста в этом каталоге; выход — `exit` (`Ctrl+D` в bash).
 
 Если файл скрипта потерял бит исполнения: `chmod +x <модуль>/practice/practice.sh`. Если PowerShell блокирует запуск: `powershell -ExecutionPolicy Bypass -File .\<модуль>\practice\practice.ps1`. Подробности запуска и выхода — в начале каждой практики и в [стартовой инструкции](00-start.md).
 

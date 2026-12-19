@@ -63,6 +63,34 @@ RUN apt-get update \
         zip \
     && rm -rf /var/lib/apt/lists/*
 
+# Системы хранения: диски/разделы, файловые системы, LVM, RAID, диагностика,
+# сетевые утилиты и FUSE-клиенты. В непривилегированном контейнере часть
+# операций (LVM, RAID, FUSE-монтирование) недоступна; утилиты работают с
+# файлами-образами и для просмотра/подготовки конфигураций.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        btrfs-progs \
+        cifs-utils \
+        cryptsetup \
+        dosfstools \
+        e2fsprogs \
+        exfatprogs \
+        fdisk \
+        fuse3 \
+        gocryptfs \
+        lvm2 \
+        mdadm \
+        nfs-common \
+        ntfs-3g \
+        parted \
+        rclone \
+        smartmontools \
+        sqlite3 \
+        sshfs \
+        util-linux \
+        xfsprogs \
+    && rm -rf /var/lib/apt/lists/*
+
 # Непривилегированный пользователь lab с sudo без пароля.
 # Пароль lab:lab нужен только для учебного стенда!
 # SSH: вход по паролю для lab, root запрещён; SFTP обслуживает openssh-sftp-server.

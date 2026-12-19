@@ -36,7 +36,7 @@ def build(mode, title, lead, note, out_name):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
-  <meta name="description" content="Самопроверка знаний по курсу POSIX: модули 01–11.">
+  <meta name="description" content="Самопроверка знаний по курсу POSIX: модули 01–12.">
   <style>
 {css}
   </style>

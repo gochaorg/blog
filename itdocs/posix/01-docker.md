@@ -28,6 +28,13 @@ itdocs/posix/
 │       ├── practice.md
 │       ├── practice.sh
 │       └── practice.ps1
+├── 12-storage/
+│   ├── theory/
+│   │   └── theory.md
+│   └── practice/
+│       ├── practice.md
+│       ├── practice.sh
+│       └── practice.ps1
 └── docker/
     ├── Dockerfile
     ├── Dockerfile.practice
@@ -56,6 +63,11 @@ itdocs/posix/
 | `openssh-server` | SSH-доступ и SFTP для удалённого редактирования файлов |
 | `vsftpd` | FTP-сервер для учебных опытов и работы с файлами по FTP |
 | `sudo` | доустановка пакетов внутри контейнера |
+| `lvm2`, `mdadm` | утилиты LVM и программного RAID (просмотр/подготовка; в непривилегированном контейнере реальные операции недоступны) |
+| `e2fsprogs`, `xfsprogs`, `btrfs-progs`, `dosfstools`, `exfatprogs`, `ntfs-3g` | создание и проверка файловых систем, работа с образами-файлами |
+| `fdisk`, `parted`, `util-linux` | разметка дисков/образов, `lsblk`, `blkid`, `findmnt`, `wipefs` |
+| `fuse3`, `sshfs`, `gocryptfs`, `rclone` | FUSE-утилиты и клиенты для практики 12 |
+| `sqlite3`, `smartmontools`, `cryptsetup`, `nfs-common`, `cifs-utils` | диагностика и сетевые/шифрованные хранилища |
 
 При старте контейнера `entrypoint.sh` автоматически запускает `sshd` (порт 22 внутри контейнера) и `vsftpd` (порт 21). Наружу они публикуются только на `127.0.0.1`: SSH — порт `2222`, FTP — порт `2121`, пассивный диапазон FTP — `21000-21010`. Подробности подключения — в [02-admin-remote.md](02-admin-remote.md).
 
@@ -125,7 +137,7 @@ docker build -t posix-lab itdocs/posix/docker
 
 ### Образы для практик
 
-Для каждой практики есть отдельный образ `posix-lab-practice-01` … `posix-lab-practice-11`, который собирается на базе `posix-lab` по общему файлу `docker/Dockerfile.practice` с параметрами `PRACTICE_ID` и `PRACTICE_MODULE`. Внутри образа уже лежат все материалы курса в `/lab` по каталогам модулей: `/lab/NN-модуль/theory/` и `/lab/NN-модуль/practice/` (включая скрипты запуска и `/lab/plan.md`), а рабочий каталог `/tmp/posix-practice/NN` создаётся при запуске. Монтировать `itdocs/posix` в такие контейнеры не нужно.
+Для каждой практики есть отдельный образ `posix-lab-practice-01` … `posix-lab-practice-12`, который собирается на базе `posix-lab` по общему файлу `docker/Dockerfile.practice` с параметрами `PRACTICE_ID` и `PRACTICE_MODULE`. Внутри образа уже лежат все материалы курса в `/lab` по каталогам модулей: `/lab/NN-модуль/theory/` и `/lab/NN-модуль/practice/` (включая скрипты запуска и `/lab/plan.md`), а рабочий каталог `/tmp/posix-practice/NN` создаётся при запуске. Монтировать `itdocs/posix` в такие контейнеры не нужно.
 
 Обычно собирать и запускать образы вручную не требуется: используйте скрипт нужной практики из каталога `itdocs/posix` (каждый модуль лежит в своём каталоге, а скрипт — в его подкаталоге `practice/`), например:
 
@@ -378,7 +390,7 @@ docker image rm posix-lab
 docker image rm posix-lab-practice-01 posix-lab-practice-02 posix-lab-practice-03 \
   posix-lab-practice-04 posix-lab-practice-05 posix-lab-practice-06 \
   posix-lab-practice-07 posix-lab-practice-08 posix-lab-practice-09 \
-  posix-lab-practice-10 posix-lab-practice-11
+  posix-lab-practice-10 posix-lab-practice-11 posix-lab-practice-12
 ```
 
 ## Чек-лист перед следующим разделом
